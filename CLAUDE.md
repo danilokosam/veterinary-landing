@@ -20,13 +20,13 @@ Landing page comercial de una **clínica veterinaria** cuyo único objetivo de n
 
 ## 2. Estado y milestones
 
-| #   | Milestone                                                                                      | Estado       |
-| --- | ---------------------------------------------------------------------------------------------- | ------------ |
-| 1   | Base y documentación (Astro + Tailwind + TS + Vitest + Playwright, estructura, este archivo)   | ✅ Hecho     |
-| 2   | TDD core y datos: esquemas Zod, datos de la clínica, JSON-LD `VeterinaryCare`, módulo WhatsApp | ✅ Hecho     |
-| 3   | UI estática y responsive de todas las secciones, con imágenes y fuentes optimizadas            | ✅ Hecho     |
-| 4   | Animaciones GSAP + ScrollTrigger dentro del presupuesto de rendimiento                         | ✅ Hecho     |
-| 5   | E2E completos, accesibilidad, auditoría de rendimiento y cierre de este documento              | ⏳ Pendiente |
+| #   | Milestone                                                                                      | Estado   |
+| --- | ---------------------------------------------------------------------------------------------- | -------- |
+| 1   | Base y documentación (Astro + Tailwind + TS + Vitest + Playwright, estructura, este archivo)   | ✅ Hecho |
+| 2   | TDD core y datos: esquemas Zod, datos de la clínica, JSON-LD `VeterinaryCare`, módulo WhatsApp | ✅ Hecho |
+| 3   | UI estática y responsive de todas las secciones, con imágenes y fuentes optimizadas            | ✅ Hecho |
+| 4   | Animaciones GSAP + ScrollTrigger dentro del presupuesto de rendimiento                         | ✅ Hecho |
+| 5   | E2E completos, accesibilidad, auditoría de rendimiento y cierre de este documento              | ✅ Hecho |
 
 Se trabaja **un milestone cada vez**; al cerrarlo se detiene el trabajo para que el responsable lo revise.
 
@@ -58,8 +58,12 @@ npm install                 # dependencias
 npm run playwright:install  # navegador Chromium para E2E (una vez por máquina)
 
 npm run dev                 # servidor de desarrollo → http://localhost:4321
-npm run build               # astro check (tipos) + build estático en dist/
+npm run build               # astro check + build estático en dist/ + presupuesto (FALLA si se supera)
 npm run preview             # sirve dist/ en :4321
+npm run budget              # solo el presupuesto estático sobre dist/ (scripts/check-budget.ts)
+npm run audit               # build + Lighthouse móvil y desktop con umbrales (informes en reports/)
+npm run audit:lighthouse    # Lighthouse sobre el dist/ actual
+npm run fonts:subset        # regenera los subconjuntos de fuentes y sincroniza unicode-range
 
 npm run check               # chequeo de tipos de .astro y .ts
 npm test                    # Vitest (una pasada)
@@ -80,30 +84,39 @@ npm run og:image            # regenera public/og-image.png (1200×630) con sharp
 ├── example-landing/landing.png  # referencia visual local (ignorada por git): estructura, NO paleta
 ├── public/                    # estáticos servidos tal cual (favicon, robots.txt, og-image)
 ├── src/
-│   ├── assets/images/         # imágenes procesadas por astro:assets (AVIF/WebP, srcset)
+│   ├── assets/
+│   │   ├── images/            # JPEG maestros + registro por clave (index.ts) + CREDITS.md
+│   │   └── fonts/             # woff2 en subconjunto (servidos) + original/ (fuente de fonts:subset)
 │   ├── components/
-│   │   ├── ui/                # primitivos sin lógica de negocio: Button, Badge, Container, Input…
-│   │   └── sections/          # bloques de página: Navbar, Hero, FranjaDestacados, PasosAtencion,
-│   │                          #   EquipoVeterinario, Testimonios, FormularioWhatsApp, Footer
-│   ├── data/                  # datos tipados + esquemas Zod (clínica, servicios, pasos, testimonios)
-│   ├── layouts/               # BaseLayout (html, head, SEO)
+│   │   ├── AnimationLoader.astro   # carga diferida de GSAP (tras load + idle + secciones listas)
+│   │   ├── DeferredSections.astro  # renderizado progresivo de secciones (content-visibility)
+│   │   ├── ui/                # primitivos: Button, Icon, SectionHeading, ResponsiveImage,
+│   │   │                      #   FloatingShapes, ScrollProgress
+│   │   └── sections/          # Navbar, Hero, FranjaDestacados, PasosAtencion, BandaMarquee,
+│   │                          #   EquipoVeterinario, Testimonios, FormularioWhatsApp (+ .client.ts),
+│   │                          #   Footer, WhatsAppFlotante
+│   ├── data/                  # datos tipados + esquemas Zod (clínica, contenido, servicios…)
+│   ├── layouts/               # BaseLayout (html, head, SEO, loaders)
 │   ├── lib/
-│   │   ├── whatsapp/          # lógica PURA: sanitizar, validar, formatear mensaje, construir URL
-│   │   ├── animations/        # init de GSAP por sección + limpieza con gsap.context()
-│   │   └── seo/               # builders puros de metadatos y JSON-LD
+│   │   ├── whatsapp/          # lógica PURA: sanitizar, validar, mensaje, URL (+ open.ts)
+│   │   ├── seo/               # builders puros de metadatos y JSON-LD
+│   │   ├── animations/        # coreografía GSAP inyectable + planificador por tareas
+│   │   └── dom/               # utilidades de DOM sin GSAP (secciones diferidas)
 │   ├── pages/                 # rutas (hoy solo index.astro)
-│   └── styles/global.css      # tokens de diseño (@theme) y capa base
+│   └── styles/global.css      # @font-face, tokens (@theme), capa base y utilidades
 ├── tests/
-│   ├── unit/                  # Vitest — *.test.ts
+│   ├── unit/                  # Vitest — *.test.ts (happy-dom donde hace falta DOM)
 │   └── e2e/                   # Playwright — *.spec.ts
-└── scripts/                   # scripts de auditoría (p. ej. presupuesto de bundle, Milestone 5)
+├── scripts/                   # check-budget.ts, lighthouse.ts, subset-fonts.ts, generate-og-image.mjs
+└── reports/                   # informes de Lighthouse (ignorado por git)
 ```
 
 ## 6. Reglas de arquitectura
 
 1. **Dependencias de dirección única:** `pages → sections → ui`, y todo puede importar `lib` y `data`.
    `ui` nunca importa `sections`; `lib` **nunca** importa componentes ni toca el DOM, salvo
-   `lib/animations`, que es la única capa de `lib` que toca el DOM.
+   `lib/animations` y `lib/dom`, que reciben el `document`, `window` o `gsap` **inyectados** para
+   poder testearse con happy-dom.
 2. **Lógica pura en `lib/`:** funciones deterministas, sin efectos secundarios, 100 % testeables en
    Node. Los componentes solo orquestan.
 3. **Datos fuera de los componentes:** textos de negocio, servicios, teléfonos, horarios y
@@ -167,8 +180,11 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 
 - `font-display` → **Fraunces Variable** (serif, titulares, eco del estilo de la referencia).
 - `font-sans` → **Inter Variable** (texto y UI).
-- Fuentes **self-hosted** en `src/assets/fonts/` (woff2, subset latin, eje `wght`, OFL), con
-  `font-display: swap`. Solo se **precarga** Fraunces (titular del hero), en `BaseLayout` con `?url`.
+- Fuentes **self-hosted** en `src/assets/fonts/` (woff2, eje `wght`, OFL), con `font-display: swap`.
+  Solo se **precarga** Fraunces (titular del hero), en `BaseLayout` con `?url`.
+- **Subconjunto** (`npm run fonts:subset`, a partir de `fonts/original/`): ASCII + español +
+  tipografía habitual (`SUBSET_CHARS` en `scripts/subset-fonts.ts`). El script sincroniza el
+  `unicode-range`, y un test falla si algún texto de `src/data/` usa un glifo no incluido.
 - Fallbacks métricos `Fraunces Fallback` (Georgia) e `Inter Fallback` (Arial), con `size-adjust` y
   `*-override` calculados con fontkit, para que el swap no mueva el layout. Si se cambia de fuente,
   hay que recalcularlos. Nada de Google Fonts por CDN.
@@ -299,18 +315,62 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 | Resto de imágenes                            | `loading="lazy"`, `decoding="async"`, `srcset` responsive, dimensiones explícitas     |
 | Lighthouse (móvil)                           | Performance ≥ 95 · Accessibility 100 · Best Practices 100 · SEO 100                   |
 
-**Medición actual (Milestone 4, build de producción, gzip -9):**
+**Cómo se garantiza (Milestone 5):**
+
+1. **`npm run build` falla** si se supera el presupuesto estático (`scripts/check-budget.ts`): JS
+   inicial (siguiendo los imports estáticos desde el HTML; los `import()` dinámicos no cuentan), JS
+   total, CSS y variante más pesada de la imagen del hero.
+2. **E2E `performance.spec.ts`** (proyecto `performance-mobile`, Pixel 7 con Slow 4G y CPU ×4
+   emulados): LCP ≤ 2,0 s con el LCP en el hero, CLS ≤ 0,02, TBT ≤ 150 ms, que hasta `load` no
+   se descarguen GSAP ni Zod, hero en AVIF ≤ 120 KB y fuentes. Se ejecuta **después** del resto y
+   **en serie**, porque varios navegadores en paralelo compiten por CPU y daban falsos fallos.
+   - El TBT sigue la definición de Lighthouse (tareas largas que empiezan **después del FCP**).
+   - El test **valida su propio instrumento**: inyecta una tarea larga conocida y exige que se
+     detecte. Las tareas lanzadas por CDP (`page.evaluate`) no cuentan como tareas de la página.
+3. **`npm run audit`** (Lighthouse real, móvil y desktop) con umbrales; no está en `test:all`
+   porque tarda ~1 min.
+
+**Técnicas que sostienen las métricas:**
+
+- **`content-visibility: auto` en las secciones bajo el fold** (`.section-deferred`): el primer
+  layout solo procesa lo visible. Así bajó el TBT de Lighthouse de 110 a ~20 ms y el _render delay_
+  del LCP.
+- **Renderizado progresivo** (`lib/dom/deferred-sections.ts`): en tiempo ocioso las secciones se
+  renderizan de verdad **una por tarea**, y GSAP arranca después, con alturas reales. Con un clic en
+  un ancla interna o una URL con `#ancla`, se renderiza todo al instante para que el salto sea exacto.
+  Un E2E de regresión cubre los enlaces profundos.
+- El footer **no** se difiere: con `content-visibility`, axe y Lighthouse no ven su fondo oscuro y
+  dan falsos fallos de contraste, y el ahorro sería mínimo.
+- **Arranque de GSAP troceado** (`lib/animations/scheduler.ts`, `runInChunks`): una sección por
+  tarea, sin tareas largas (bueno para TBT e INP).
+- **Fuentes en subconjunto** (ASCII + español): Fraunces de 36,6 a 27,7 KB e Inter de 48,3 a 32,4 KB.
+
+**Resultados del Milestone 5** (build de producción, máquina de desarrollo):
+
+| Medición                      | Móvil                                           | Desktop               |
+| ----------------------------- | ----------------------------------------------- | --------------------- |
+| Lighthouse                    | Rendimiento 98–99 · A11y 100 · BP 100 · SEO 100 | 100 · 100 · 100 · 100 |
+| LCP (simulado por Lighthouse) | 2,2–2,4 s ⚠️                                    | 0,4–0,5 s             |
+| LCP (E2E, Slow 4G + CPU ×4)   | ≤ 2,0 s ✔                                       | —                     |
+| TBT (Lighthouse)              | 0–30 ms                                         | 0 ms                  |
+| CLS                           | 0                                               | 0                     |
+
+⚠️ El LCP simulado de Lighthouse queda dentro del umbral "bueno" de Core Web Vitals (< 2,5 s), pero
+**por encima del presupuesto propio de 2,0 s**. No mejoró ni recortando fuentes (−25 KB) ni quitando
+la precarga de Fraunces (probado y descartado). Siguientes palancas, si se quiere bajar: una imagen
+del hero más ligera o más pequeña en móvil, o servir con HTTP/2 y Brotli en producción. El preview
+local no refleja el CDN real.
+
+**Peso del JavaScript (build de producción, gzip -9):**
 
 | Chunk                                                      | Cuándo se descarga                             | gzip       |
 | ---------------------------------------------------------- | ---------------------------------------------- | ---------- |
-| Scripts inline (menú, carrusel) + loaders + preload-helper | Carga inicial                                  | ~2,4 KB    |
+| Scripts inline (menú, carrusel) + loaders + preload-helper | Carga inicial                                  | ~3,0 KB    |
 | `FormularioWhatsApp.client` (zod/mini)                     | Formulario a menos de 600 px o con foco        | ~6,7 KB    |
 | `boot` (GSAP + ScrollTrigger + todos los efectos)          | Navegador ocioso, solo sin movimiento reducido | ~45,4 KB   |
 | **Total**                                                  |                                                | **~54 KB** |
 
-El E2E de animaciones ya comprueba que el CLS sea < 0.02 con scroll completo. El Milestone 5 añade
-comprobaciones automáticas (LCP y un script de tamaño de bundle en `scripts/`) que **rompen el
-build** si se supera el presupuesto.
+| CSS | Carga inicial (render-blocking) | ~7,4 KB |
 
 ## 11. Flujo de conversión a WhatsApp
 
@@ -355,9 +415,20 @@ falle antes.
   sentencias y 85 % de ramas (en `vitest.config.ts`). `lib/animations` se prueba con un GSAP falso
   en happy-dom (`// @vitest-environment happy-dom`, helper `tests/unit/animations/fake-gsap.ts`),
   salvo `boot.ts`, que se cubre en E2E con el GSAP real.
-- Playwright cubre: el flujo formulario → URL de WhatsApp (interceptando `window.open`), la
-  navegación móvil, la ausencia de errores de consola, axe-core sin violaciones serias o críticas,
-  la ausencia de scroll horizontal, `prefers-reduced-motion` y el presupuesto de CLS, LCP y JS.
+- Playwright (proyectos `desktop-chromium`, `mobile-chromium` y `performance-mobile`):
+
+  | Spec                  | Cubre                                                                                                                                                                                                  |
+  | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+  | `smoke.spec.ts`       | 200, idioma, metadatos base, sin errores de consola, sin scroll horizontal                                                                                                                             |
+  | `seo.spec.ts`         | JSON-LD `VeterinaryCare`, canonical, Open Graph, Twitter, imagen OG servida                                                                                                                            |
+  | `landing.spec.ts`     | Orden de secciones, imágenes (lazy, AVIF/WebP), navegación, enlaces profundos, formulario → WhatsApp (pestaña nueva y fallback), carrusel                                                              |
+  | `animations.spec.ts`  | Movimiento reducido (sin GSAP), hero intacto, entradas, parallax, marquee, progreso, CLS                                                                                                               |
+  | `a11y.spec.ts`        | axe-core **WCAG 2.2 AA sin violaciones de ningún nivel** (página, formulario con errores, menú móvil), landmarks, encabezados, teclado (skip link, foco visible, formulario completo solo con teclado) |
+  | `responsive.spec.ts`  | 320 a 1920 px: sin scroll horizontal, navegación correcta por breakpoint, CTA visible                                                                                                                  |
+  | `performance.spec.ts` | Presupuesto de rendimiento (ver §10)                                                                                                                                                                   |
+
+- Los tests de axe usan `reducedMotion: 'reduce'` para medir contrastes con el DOM estable, sin
+  elementos a mitad de animación.
 - **Definition of Done** de cualquier cambio: `npm run test:all` en verde, `npm run format:check` sin
   diferencias y este documento actualizado si cambió una regla.
 
@@ -384,9 +455,32 @@ falle antes.
 | 2026-12-01 | Controlador del formulario diferido            | Zod (~24 KB gzip) fuera del JS inicial; se precarga al acercarse al formulario.                      |
 | 2026-12-01 | Fotos CC0 vía Openverse                        | Licencia libre verificable y descarga permitida; Unsplash bloquea las descargas automatizadas.       |
 | 2026-12-01 | Botón flotante de WhatsApp                     | CTA persistente sin navbar sticky (menos JS y sin cambios de layout al hacer scroll).                |
+| 2026-12-01 | `content-visibility` + renderizado progresivo  | Mejor TBT y LCP sin romper anclas ni ScrollTrigger (sin render progresivo, ambos fallaban).          |
+| 2026-12-01 | Presupuesto estático dentro de `npm run build` | Un exceso de peso se detecta antes de desplegar, no en producción.                                   |
+| 2026-12-01 | Proyecto Playwright de rendimiento en serie    | La contención de CPU entre navegadores paralelos inflaba el TBT y daba falsos fallos.                |
+| 2026-12-01 | Scripts en TypeScript ejecutados por Node      | Node ≥ 22.18 elimina tipos de forma nativa: sin compilar ni `tsx`, y se testean con Vitest.          |
+| 2026-12-01 | Carruseles con `tabindex="0"` y nombre         | WCAG 2.1.1: las regiones con scroll deben ser alcanzables y desplazables con teclado (axe).          |
 
 ## 14. Git
 
 - Rama principal `main`; remoto `origin` → `github.com/danilokosam/veterinary-landing`.
 - Commits pequeños y descriptivos (en el estilo de Conventional Commits: `feat:`, `test:`, `chore:`, `docs:`).
-- Nunca se suben `.env`, `dist/`, `coverage/` ni los reportes de Playwright.
+- Nunca se suben `.env`, `dist/`, `coverage/`, `reports/` ni los reportes de Playwright.
+- El commit va **encadenado con `&&`** tras `format:check`, `test:coverage` y `test:all`: si falla
+  un control, no hay commit.
+
+## 15. Checklist antes de publicar
+
+- [ ] Datos reales en `src/data/` (`clinic.ts`, `team.ts`, `testimonials.ts`, `site.ts`): nombre,
+      **número de WhatsApp**, dirección, coordenadas, horarios, redes y reseñas verificables.
+- [ ] Fotos reales de la clínica y del equipo en `src/assets/images/` (mismas claves), y
+      `CREDITS.md` actualizado. La de la especialista (340 px) es la que más urge sustituir.
+- [ ] Dominio definitivo: `PUBLIC_SITE_URL` (canonical, OG, sitemap, JSON-LD) y la línea `Sitemap:`
+      de `public/robots.txt`.
+- [ ] `npm run og:image` con el nombre real (o una imagen OG con fotografía).
+- [ ] Si los nuevos textos usan glifos fuera del subconjunto, el test de fuentes lo indica: añadirlos
+      a `SUBSET_CHARS` y ejecutar `npm run fonts:subset`.
+- [ ] `npm run test:all` y `npm run audit` en verde.
+- [ ] Hosting estático con HTTP/2 o 3, Brotli y caché larga para `/_astro/*` (los nombres llevan hash).
+- [ ] Validar el JSON-LD con la prueba de resultados enriquecidos de Google y dar de alta el sitio
+      en Search Console y Google Business Profile.

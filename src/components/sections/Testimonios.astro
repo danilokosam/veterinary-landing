@@ -16,7 +16,7 @@ const initials = (name: string) =>
 
 <section
   id="opiniones"
-  class="relative isolate overflow-hidden bg-pine-900 py-20 text-cream-50 sm:py-24"
+  class="section-deferred relative isolate overflow-hidden bg-pine-900 py-20 text-cream-50 sm:py-24"
   aria-roledescription="carrusel"
 >
   <div
@@ -34,7 +34,12 @@ const initials = (name: string) =>
 
     <!-- Carrusel accesible con scroll-snap: se puede deslizar sin JS; los puntos lo mejoran. -->
     <div data-reveal>
-      <ul class="scrollbar-none mt-12 flex snap-x snap-mandatory overflow-x-auto" data-carousel>
+      <ul
+        class="scrollbar-none mt-12 flex snap-x snap-mandatory overflow-x-auto rounded-card"
+        tabindex="0"
+        aria-label="Opiniones de clientes (desplázate con las flechas)"
+        data-carousel
+      >
         {testimonials.map((t, index) => (
           <li
             class="w-full shrink-0 snap-center px-1"

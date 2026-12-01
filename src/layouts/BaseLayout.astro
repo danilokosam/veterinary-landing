@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import AnimationLoader from '@/components/AnimationLoader.astro';
+import DeferredSections from '@/components/DeferredSections.astro';
 import ScrollProgress from '@/components/ui/ScrollProgress.astro';
 import frauncesWoff2 from '@/assets/fonts/fraunces-latin-wght-normal.woff2?url';
 import { clinic } from '@/data/clinic';
@@ -81,6 +82,7 @@ const structuredData = [
   <body>
     <ScrollProgress />
     <slot />
+    <DeferredSections />
     <AnimationLoader />
   </body>
 </html>

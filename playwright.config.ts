@@ -21,8 +21,20 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'desktop-chromium',
+      use: { ...devices['Desktop Chrome'] },
+      testIgnore: /performance.spec.ts/,
+    },
+    { name: 'mobile-chromium', use: { ...devices['Pixel 7'] }, testIgnore: /performance.spec.ts/ },
+    // Medición de rendimiento: después del resto y en serie, sin otros navegadores compitiendo
+    // por CPU (la contención inflaba las tareas largas y daba falsos fallos).
+    {
+      name: 'performance-mobile',
+      use: { ...devices['Pixel 7'] },
+      testMatch: /performance.spec.ts/,
+      dependencies: ['desktop-chromium', 'mobile-chromium'],
+    },
   ],
   webServer: {
     command: `npm run build && npx astro preview --port ${PORT}`,

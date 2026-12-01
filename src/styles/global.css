@@ -12,8 +12,9 @@
   font-weight: 100 900;
   src: url('../assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+20-7E, U+A0-A1, U+A9-AB, U+AE, U+B0, U+B7, U+BA-BB, U+BF, U+C1, U+C9, U+CD, U+D1, U+D3, U+D7,
+    U+DA, U+DC, U+E1, U+E9, U+ED, U+F1, U+F3, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D,
+    U+2022, U+2026, U+20AC, U+2122, U+2190-2193, U+2605;
 }
 
 @font-face {
@@ -23,8 +24,9 @@
   font-weight: 100 900;
   src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
-    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    U+20-7E, U+A0-A1, U+A9-AB, U+AE, U+B0, U+B7, U+BA-BB, U+BF, U+C1, U+C9, U+CD, U+D1, U+D3, U+D7,
+    U+DA, U+DC, U+E1, U+E9, U+ED, U+F1, U+F3, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D,
+    U+2022, U+2026, U+20AC, U+2122, U+2190-2193, U+2605;
 }
 
 @font-face {
@@ -128,4 +130,14 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/*
+ * Secciones bajo el fold: hasta que se renderizan (clase .is-rendered, ver
+ * src/lib/dom/deferred-sections.ts) el navegador omite su layout y pintado. Esto abarata el
+ * primer layout (TBT) y adelanta el pintado del LCP. Ver CLAUDE.md §10.
+ */
+.section-deferred:not(.is-rendered) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }

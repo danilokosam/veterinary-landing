@@ -18,9 +18,15 @@ npm run dev                  # http://localhost:4321
 ## Calidad
 
 ```bash
-npm test            # tests unitarios (Vitest)
-npm run test:e2e    # tests E2E (Playwright, contra el build de producción)
-npm run test:all    # check de tipos + unit + e2e
+npm test                 # tests unitarios (Vitest)
+npm run test:e2e         # E2E, accesibilidad (axe), responsive y rendimiento (Playwright)
+npm run test:all         # check de tipos + unit + e2e  ← antes de cada commit
+npm run build            # build + presupuesto de rendimiento (falla si se supera)
+npm run audit            # build + Lighthouse móvil y desktop con umbrales → reports/
 ```
+
+Estado actual: Lighthouse 98–99 / 100 / 100 / 100 en móvil y 100 en todo en desktop; JS inicial
+~3 KB gzip. Antes de publicar, revisa la **checklist de `CLAUDE.md` §15** (datos y fotos reales,
+dominio…).
 
 Requiere Node.js 26 LTS (`nvm use` lee `.nvmrc`). Mínimo soportado: `>=22.23.4`.

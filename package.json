@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build",
+    "build": "astro check && astro build && node scripts/check-budget.ts",
     "preview": "astro preview --port 4321",
     "check": "astro check",
     "format": "prettier --write .",
@@ -21,7 +21,11 @@
     "test:e2e:ui": "playwright test --ui",
     "test:all": "npm run check && npm run test && npm run test:e2e",
     "playwright:install": "playwright install chromium",
-    "og:image": "node scripts/generate-og-image.mjs"
+    "og:image": "node scripts/generate-og-image.mjs",
+    "budget": "node scripts/check-budget.ts",
+    "audit:lighthouse": "node scripts/lighthouse.ts",
+    "audit": "npm run build && npm run audit:lighthouse",
+    "fonts:subset": "node scripts/subset-fonts.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
@@ -37,13 +41,16 @@
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.0.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "chrome-launcher": "^1.2.3",
     "happy-dom": "^21.0.4",
+    "lighthouse": "^13.6.0",
     "lucide": "^1.85.0",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "sharp": "^0.35.6",
     "simple-icons": "^16.39.0",
+    "subset-font": "^2.9.0",
     "typescript": "~6.0.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

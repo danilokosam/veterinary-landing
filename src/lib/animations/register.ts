@@ -1,4 +1,5 @@
 import { MEDIA } from './config';
+import { runNow, type Scheduler } from './scheduler';
 import {
   animateHeadings,
   animateHeroScroll,
@@ -22,42 +23,56 @@ const SECTIONS: [selector: string, animate: SectionAnimation][] = [
   ['[data-marquee]', animateMarquee],
 ];
 
+export interface RegisterOptions {
+  /** Cómo repartir la inicialización. Por defecto, síncrona; el navegador usa `runInChunks`. */
+  schedule?: Scheduler;
+  /** Se llama cuando todas las secciones están montadas. */
+  onReady?: () => void;
+}
+
+type Context = { revert(): void };
+
 /**
  * Monta todas las animaciones bajo `gsap.matchMedia()`: solo se ejecutan con
  * `prefers-reduced-motion: no-preference` y se revierten solas si la preferencia cambia.
- * Cada sección vive en su propio `gsap.context()`, acotado a su elemento.
- * Devuelve la función de limpieza (revierte tweens y ScrollTriggers).
+ * Cada sección vive en su propio `gsap.context()`, acotado a su elemento, y se monta como un
+ * trabajo independiente del planificador. Devuelve la función de limpieza.
  */
 export function registerAnimations(
   gsap: GsapFull,
   ScrollTrigger: object,
   root: Document = document,
+  { schedule = runNow, onReady }: RegisterOptions = {},
 ): () => void {
   gsap.registerPlugin(ScrollTrigger);
   const mm = gsap.matchMedia();
 
   mm.add(MEDIA.motionOK, () => {
-    for (const [selector, animate] of SECTIONS) {
+    const contexts: Context[] = [];
+    const jobs = SECTIONS.map(([selector, animate]) => () => {
       const section = root.querySelector<HTMLElement>(selector);
-      if (section) gsap.context(() => animate(gsap, section), section);
-    }
-    gsap.context(() => {
-      animateReveals(gsap, root);
-      animateHeadings(gsap, root);
-    }, root);
+      if (section) contexts.push(gsap.context(() => animate(gsap, section), section));
+    });
+    jobs.push(() => contexts.push(gsap.context(() => animateReveals(gsap, root), root)));
+    jobs.push(() => contexts.push(gsap.context(() => animateHeadings(gsap, root), root)));
+    const cancel = schedule(jobs, onReady);
 
     // La salida del hero se monta tras el primer scroll: cero estilos en el hero durante la carga.
     const hero = root.querySelector<HTMLElement>('#inicio');
-    let heroContext: { revert(): void } | undefined;
+    let heroContext: Context | undefined;
     const startHero = () => {
-      if (hero && !heroContext)
+      if (hero && !heroContext) {
         heroContext = gsap.context(() => animateHeroScroll(gsap, hero), hero);
+      }
     };
     if (hero) {
       if (window.scrollY > 0) startHero();
       else window.addEventListener('scroll', startHero, { once: true, passive: true });
     }
+
     return () => {
+      cancel();
+      for (const context of contexts) context.revert();
       window.removeEventListener('scroll', startHero);
       heroContext?.revert();
     };

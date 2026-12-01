@@ -113,6 +113,16 @@ test.describe('imágenes optimizadas', () => {
 });
 
 test.describe('navegación', () => {
+  // Regresión: con content-visibility, un enlace profundo podía aterrizar en otra sección.
+  for (const id of ['equipo', 'opiniones', 'cita']) {
+    test(`un enlace profundo a #${id} deja la sección a la vista`, async ({ page }) => {
+      await page.goto(`/#${id}`);
+      await expect(page.locator(`#${id} h2`)).toBeInViewport();
+      await page.waitForTimeout(1_500); // tras el renderizado progresivo y GSAP, sigue ahí
+      await expect(page.locator(`#${id} h2`)).toBeInViewport();
+    });
+  }
+
   test('desktop: los enlaces llevan a su sección', async ({ page }, testInfo) => {
     test.skip(isMobile(testInfo.project.name), 'solo desktop');
     await page.goto('/');
