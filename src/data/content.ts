@@ -65,6 +65,7 @@ export const pageContent = PageContentSchema.parse({
     privacyNote:
       'No guardamos tus datos: el mensaje se envía directamente desde tu WhatsApp a la clínica.',
   },
+  marquee: ['Perros', 'Gatos', 'Conejos', 'Aves', 'Reptiles', 'Exóticos', 'Urgencias 24 h'],
   footer: {
     about:
       'Desde 2012 cuidamos de perros, gatos y exóticos con medicina moderna, tecnología de diagnóstico y, sobre todo, mucho cariño.',

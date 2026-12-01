@@ -36,6 +36,8 @@ test.describe('prefers-reduced-motion: reduce', () => {
       '[data-step-number]',
       '[data-reveal]',
       '[data-decor]',
+      '[data-word]',
+      '[data-marquee-track]',
     ]) {
       for (const el of await page.locator(selector).all()) {
         await expect(el).toHaveCSS('opacity', '1');
@@ -113,7 +115,7 @@ test.describe('con animaciones', () => {
     await waitForAnimations(page);
     await scrollThrough(page);
 
-    for (const selector of ['[data-highlight]', '[data-step] h3', '[data-reveal]']) {
+    for (const selector of ['[data-highlight]', '[data-step] h3', '[data-reveal]', '[data-word]']) {
       for (const el of await page.locator(selector).all()) {
         await expect(el).toHaveCSS('opacity', '1', { timeout: 5_000 });
         await expect(el).toHaveCSS('transform', 'none', { timeout: 5_000 });
@@ -165,5 +167,80 @@ test.describe('con animaciones', () => {
     const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
     expect(cls).toBeLessThan(0.02);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('efectos de scroll de gran marca', () => {
+  const matrixOf = (page: Page, selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).transform);
+  const scaleXOf = async (page: Page, selector: string) => {
+    const m = await matrixOf(page, selector);
+    return m === 'none' ? 1 : Number(m.slice('matrix('.length).split(',')[0]);
+  };
+
+  test('la barra de progreso avanza con el scroll', async ({ page }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    expect(await scaleXOf(page, '[data-scroll-progress]')).toBeLessThan(0.05);
+    await page.locator('#equipo').scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => scaleXOf(page, '[data-scroll-progress]'), { timeout: 3_000 })
+      .toBeGreaterThan(0.25);
+  });
+
+  test('el hero sale con zoom y parallax al hacer scroll, y vuelve intacto al subir', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    await expect(page.locator('img[data-hero-image]')).toHaveCSS('transform', 'none');
+
+    await page.mouse.wheel(0, 450);
+    await expect
+      .poll(() => matrixOf(page, 'img[data-hero-image]'), { timeout: 3_000 })
+      .not.toBe('none');
+
+    await page.mouse.wheel(0, -2000);
+    await expect(page.locator('#inicio h1')).toHaveCSS('opacity', '1', { timeout: 4_000 });
+  });
+
+  test('los titulares se revelan palabra a palabra', async ({ page }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    const words = page.locator('#equipo [data-word]');
+    expect(await words.count()).toBeGreaterThan(1);
+    // Mientras el titular está fuera de pantalla, las palabras esperan bajo la máscara.
+    expect(await matrixOf(page, '#equipo [data-word]')).not.toBe('none');
+
+    await page.locator('#equipo h2').scrollIntoViewIfNeeded();
+    for (const word of await words.all()) {
+      await expect(word).toHaveCSS('transform', 'none', { timeout: 4_000 });
+    }
+  });
+
+  test('el marquee se mueve mientras está en pantalla', async ({ page }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    await page.locator('[data-marquee]').scrollIntoViewIfNeeded();
+    const first = await matrixOf(page, '[data-marquee-track]');
+    await expect
+      .poll(() => matrixOf(page, '[data-marquee-track]'), { timeout: 3_000 })
+      .not.toBe(first);
+  });
+
+  test('desktop: la línea de progreso recorre los pasos con el scroll', async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith('mobile'), 'solo desktop');
+    await page.goto('/');
+    await waitForAnimations(page);
+    await page.locator('#como-funciona [data-steps]').scrollIntoViewIfNeeded();
+    await page.mouse.wheel(0, 250);
+    await expect
+      .poll(() => scaleXOf(page, '[data-steps-progress]'), { timeout: 3_000 })
+      .toBeGreaterThan(0.1);
   });
 });

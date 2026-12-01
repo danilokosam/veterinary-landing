@@ -199,6 +199,7 @@ export const PageContentSchema = z.object({
     errorSummary: nonEmpty(120),
     privacyNote: nonEmpty(200),
   }),
+  marquee: z.array(nonEmpty(30)).min(4).max(10),
   footer: z.object({ about: nonEmpty(300) }),
 });
 

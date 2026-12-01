@@ -260,13 +260,29 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
    `(prefers-reduced-motion: no-preference)`. Con `reduce` no hay animaciones de ningún tipo.
 6. **Ganchos de marcado:** `[data-highlight]` / `[data-highlights]`, `[data-steps]` /
    `[data-step-icon]` / `[data-step-line]` / `[data-step-number]`, `[data-decor][data-parallax-speed]`
-   y `[data-reveal]` (entrada genérica reutilizable en páginas futuras).
+   `[data-reveal]` (entrada genérica reutilizable en páginas futuras), `[data-split]` / `[data-word]`
+   (titulares; los genera `SectionHeading`), `[data-hero-text]`, `[data-highlight-media]`,
+   `[data-steps-progress]`, `[data-marquee]` / `[data-marquee-track]` y `[data-scroll-progress]`.
 7. **Coreografía acordada** (implementada en `sections.ts`):
-   - Franja de destacados: `y: 24 → 0`, `opacity 0 → 1`, `stagger: 0.08`, `ScrollTrigger once: true`.
+   - Franja de destacados: `y: 24 → 0`, `opacity 0 → 1`, `stagger: 0.08`, `ScrollTrigger once: true`,
+     y la foto de cada tarjeta hace zoom-out (`scale 1.15 → 1`) en un wrapper `[data-highlight-media]`.
+     Ese wrapper existe para no chocar con la transición CSS del hover, que está en el `<img>`.
    - Pasos (4 columnas): números e iconos con `scale: 0.94 → 1` en secuencia y luego el texto.
+     En escritorio (`MEDIA.motionOKDesktop`), una línea coral recorre los 4 pasos con `scrub`.
    - Equipo/especialista: parallax `scrub: 0.5` **solo en las formas decorativas**; la foto, fija.
    - Testimonios y formulario: entrada suave con `once: true`; **nunca** `pointer-events: none` ni
      bloqueo de inputs durante la animación.
+   - **Efectos de scroll "de gran marca"** (añadidos a petición del cliente):
+     - Barra de progreso de lectura fija arriba (`ScrollProgress.astro`, `scaleX` con `scrub`).
+     - Titulares revelados palabra a palabra desde una máscara (`yPercent: 110 → 0`, `stagger 0.05`).
+       El `<h2>` lleva `aria-label` con el título completo y las palabras van `aria-hidden`.
+     - Salida del hero con `scrub`: la foto hace zoom (`scale → 1.12`) dentro del arco, el texto sube
+       (`y: -80`) y se atenúa hasta `opacity: 0.25` (nunca 0), y la decoración hace parallax. **Se
+       monta tras el primer scroll** y usa `to` desde el estado natural: durante la carga el hero no
+       recibe ningún estilo (lo verifica un E2E con MutationObserver).
+     - Banda marquee (`BandaMarquee.astro`, decorativa y `aria-hidden`): bucle `xPercent: -50` con el
+       contenido duplicado, pausado fuera de pantalla (`toggleActions`) y acelerado con la velocidad
+       del scroll (`velocityToTimeScale`, de 1× a 4×).
 8. `will-change` solo durante la animación (GSAP lo gestiona), nunca de forma global en CSS.
 
 ## 10. Presupuesto de rendimiento
@@ -289,7 +305,7 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 | ---------------------------------------------------------- | ---------------------------------------------- | ---------- |
 | Scripts inline (menú, carrusel) + loaders + preload-helper | Carga inicial                                  | ~2,4 KB    |
 | `FormularioWhatsApp.client` (zod/mini)                     | Formulario a menos de 600 px o con foco        | ~6,7 KB    |
-| `boot` (GSAP + ScrollTrigger)                              | Navegador ocioso, solo sin movimiento reducido | ~44,8 KB   |
+| `boot` (GSAP + ScrollTrigger + todos los efectos)          | Navegador ocioso, solo sin movimiento reducido | ~45,4 KB   |
 | **Total**                                                  |                                                | **~54 KB** |
 
 El E2E de animaciones ya comprueba que el CLS sea < 0.02 con scroll completo. El Milestone 5 añade
@@ -357,6 +373,8 @@ falle antes.
 | 2026-12-01 | `zod/mini` en el esquema del formulario        | Es el único esquema que llega al cliente: 24 KB → 6,7 KB gzip, para cumplir el presupuesto de 60 KB. |
 | 2026-12-01 | GSAP inyectado en las funciones de sección     | Permite testear la coreografía y la regla GPU-only con un GSAP falso en Vitest + happy-dom.          |
 | 2026-12-01 | Sin GSAP con movimiento reducido               | Además de `gsap.matchMedia`, el loader ni descarga el chunk: 0 KB para esos usuarios.                |
+| 2026-12-01 | Titulares divididos en build, sin SplitText    | Las palabras se generan en el HTML estático: 0 KB extra, sin reflow al dividir en el cliente.        |
+| 2026-12-01 | Salida del hero montada tras el primer scroll  | Permite un efecto cinematográfico sin tocar el LCP ni escribir estilos en el hero durante la carga.  |
 | 2026-12-01 | Paleta Pino & Coral                            | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                                    |
 | 2026-12-01 | Sin frameworks de UI en cliente                | El JS mínimo se escribe con `<script>` de Astro en TS.                                               |
 | 2026-12-01 | Sanitizar sin truncar                          | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.            |

@@ -1,0 +1,27 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import { pageContent } from '@/data/content';
+
+// La pista lleva el contenido duplicado para que el bucle en xPercent -50 sea continuo.
+const copies = [0, 1];
+---
+
+<!-- Banda decorativa (aria-hidden: su contenido repite los servicios). Sin JS queda estática. -->
+<div
+  aria-hidden="true"
+  class="overflow-hidden border-y border-pine-800 bg-pine-950 py-7 text-cream-50 sm:py-9"
+  data-marquee
+>
+  <div class="flex w-max" data-marquee-track>
+    {copies.map(() => (
+      <ul class="flex shrink-0 items-center">
+        {pageContent.marquee.map((word) => (
+          <li class="flex items-center gap-8 pr-8 font-display text-4xl font-semibold whitespace-nowrap italic sm:gap-12 sm:pr-12 sm:text-6xl">
+            {word}
+            <Icon name="paw" size={32} class="text-coral-500" />
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>

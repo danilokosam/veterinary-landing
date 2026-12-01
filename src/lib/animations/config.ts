@@ -5,6 +5,8 @@
 export const MEDIA = {
   motionOK: '(prefers-reduced-motion: no-preference)',
   reduce: '(prefers-reduced-motion: reduce)',
+  /** Efectos que solo tienen sentido con el layout de escritorio (4 columnas). */
+  motionOKDesktop: '(prefers-reduced-motion: no-preference) and (min-width: 1024px)',
 } as const;
 
 const CLEAR = 'transform,opacity';
@@ -41,6 +43,26 @@ export const MOTION = {
     transformOrigin: 'center',
     clearProps: 'transform',
   },
+  /** Titulares: cada palabra sube desde una máscara (overflow hidden). */
+  words: {
+    yPercent: 110,
+    duration: 0.8,
+    ease: 'power3.out',
+    stagger: 0.05,
+    clearProps: 'transform',
+  },
+  /** Zoom-out de la foto dentro de su tarjeta. */
+  mediaZoom: {
+    scale: 1.15,
+    duration: 1.2,
+    ease: 'power2.out',
+    stagger: 0.08,
+    clearProps: 'transform',
+  },
+  /** Salida del hero al hacer scroll (solo tras el primer scroll del usuario). */
+  hero: { scrub: 0.5, imageScale: 1.12, textY: -80, textOpacity: 0.25, decorAmplitude: 160 },
+  /** Banda marquee: segundos por vuelta a velocidad base. */
+  marquee: { duration: 28 },
   /** Parallax de la decoración del equipo. */
   parallax: { scrub: 0.5, amplitude: 120 },
 } as const;

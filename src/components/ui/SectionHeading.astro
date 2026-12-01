@@ -28,14 +28,36 @@ const colors: Record<Tone, { eyebrow: string; title: string; subtitle: string }>
   accent: { eyebrow: 'text-pine-900', title: 'text-pine-950', subtitle: 'text-pine-900' },
 };
 const c = colors[tone];
+const words = title.split(/\s+/).filter(Boolean);
 ---
 
 <div class:list={[align === 'center' && 'mx-auto text-center', 'max-w-2xl', className]}>
   {eyebrow && (
     <p class:list={['text-sm font-semibold tracking-[0.14em] uppercase', c.eyebrow]}>{eyebrow}</p>
   )}
-  <h2 id={id} class:list={['mt-3 font-display text-section font-semibold text-balance', c.title]}>
-    {title}
+  <!--
+    Cada palabra va en su propia máscara (overflow hidden) para el revelado palabra a palabra.
+    aria-label conserva el título completo para lectores de pantalla y nombres accesibles.
+  -->
+  <h2
+    id={id}
+    aria-label={title}
+    data-split
+    class:list={['mt-3 font-display text-section font-semibold text-balance', c.title]}
+  >
+    {words.map((word, index) => (
+      <Fragment>
+        {index > 0 && ' '}
+        <span
+          aria-hidden="true"
+          class="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-top"
+        >
+          <span class="inline-block" data-word>
+            {word}
+          </span>
+        </span>
+      </Fragment>
+    ))}
   </h2>
   {subtitle && <p class:list={['mt-4 text-lg text-pretty', c.subtitle]}>{subtitle}</p>}
 </div>

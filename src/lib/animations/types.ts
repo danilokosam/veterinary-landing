@@ -12,6 +12,7 @@ export interface TimelineLike {
 /** Subconjunto de GSAP que necesitan las animaciones de sección. */
 export interface GsapLike {
   from(targets: Target, vars: Vars): unknown;
+  to(targets: Target | object, vars: Vars): unknown;
   fromTo(targets: Target, fromVars: Vars, toVars: Vars): unknown;
   timeline(vars?: gsap.TimelineVars): TimelineLike;
 }
@@ -20,5 +21,8 @@ export interface GsapLike {
 export interface GsapFull extends GsapLike {
   registerPlugin(...plugins: object[]): void;
   context(fn: () => void, scope?: Element | Document): { revert(): void };
-  matchMedia(): { add(conditions: string, fn: () => void): unknown; revert(): void };
+  matchMedia(): {
+    add(conditions: string, fn: () => void | (() => void)): unknown;
+    revert(): void;
+  };
 }

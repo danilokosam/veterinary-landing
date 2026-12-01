@@ -14,7 +14,17 @@ import { steps } from '@/data/steps';
       align="center"
     />
 
-    <ol class="mt-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8" data-steps>
+    <ol class="relative mt-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8" data-steps>
+      <!-- Escritorio: línea de progreso a la altura de los números (icono 80px + margen 24px + 18px). -->
+      <li
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-[12.5%] top-[121px] hidden h-0.5 bg-cream-200 lg:block"
+      >
+        <span
+          class="block h-full origin-left scale-x-0 bg-coral-500 motion-reduce:scale-x-100"
+          data-steps-progress
+        ></span>
+      </li>
       {steps.map((step) => (
         <li class="flex flex-col items-center text-center" data-step>
           <span class="grid size-20 place-items-center text-pine-700" data-step-icon>

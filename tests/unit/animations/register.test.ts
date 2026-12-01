@@ -14,8 +14,11 @@ describe('registerAnimations', () => {
     registerAnimations(fake.gsap as unknown as GsapFull, ScrollTrigger, document);
 
     expect(fake.gsap.registerPlugin).toHaveBeenCalledWith(ScrollTrigger);
-    expect(fake.mmCallbacks).toHaveLength(1);
     expect(fake.mmCallbacks[0]?.conditions).toBe(MEDIA.motionOK);
+    // Efectos solo de escritorio (línea de progreso de los pasos), también sin movimiento reducido.
+    expect(fake.mmCallbacks[1]?.conditions).toBe(MEDIA.motionOKDesktop);
+    expect(MEDIA.motionOKDesktop).toContain(MEDIA.motionOK);
+    expect(MEDIA.motionOKDesktop).toContain('min-width: 1024px');
   });
 
   it('cada sección se anima dentro de su propio gsap.context (limpieza acotada)', () => {
@@ -45,5 +48,19 @@ describe('registerAnimations', () => {
     registerAnimations(fake.gsap as unknown as GsapFull, {}, document);
     expect(() => fake.mmCallbacks[0]?.fn()).not.toThrow();
     expect(fake.calls).toEqual([]);
+  });
+
+  it('la salida del hero no se monta hasta el primer scroll (cero cambios durante la carga)', () => {
+    document.body.innerHTML = `
+      <section id="inicio"><div data-hero-text></div><img data-hero-image alt=""></section>`;
+    const fake = createFakeGsap();
+    const cleanup = registerAnimations(fake.gsap as unknown as GsapFull, {}, document);
+    fake.mmCallbacks[0]?.fn();
+    const heroCalls = () => fake.calls.filter((c) => c.targets[0]?.closest('#inicio'));
+    expect(heroCalls()).toEqual([]);
+
+    window.dispatchEvent(new Event('scroll'));
+    expect(heroCalls().length).toBeGreaterThan(0);
+    cleanup();
   });
 });

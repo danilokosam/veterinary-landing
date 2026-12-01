@@ -22,13 +22,15 @@ import { highlights } from '@/data/highlights';
       {highlights.map((item) => (
         <li class="w-[78%] shrink-0 snap-center sm:w-[45%] lg:w-auto" data-highlight>
           <article class="group relative aspect-[3/4] overflow-hidden rounded-card bg-pine-900 shadow-card">
-            <ResponsiveImage
-              image={item.image}
-              alt={item.imageAlt}
-              sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 78vw"
-              widths={[300, 450, 600, 800]}
-              class="size-full object-cover transition-transform duration-500 ease-out-soft motion-safe:group-hover:scale-105"
-            />
+            <div class="size-full" data-highlight-media>
+              <ResponsiveImage
+                image={item.image}
+                alt={item.imageAlt}
+                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 78vw"
+                widths={[300, 450, 600, 800]}
+                class="size-full object-cover transition-transform duration-500 ease-out-soft motion-safe:group-hover:scale-105"
+              />
+            </div>
             <div class="absolute inset-0 bg-gradient-to-t from-pine-950/95 via-pine-950/30 to-transparent" />
             <div class="absolute inset-x-0 bottom-0 p-5">
               <h3 class="font-display text-xl font-semibold text-cream-50">{item.title}</h3>
