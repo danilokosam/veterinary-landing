@@ -36,7 +36,7 @@ export function createFakeGsap() {
     to: record('tl.to'),
   };
 
-  const mmCallbacks: { conditions: unknown; fn: () => void }[] = [];
+  const mmCallbacks: { conditions: unknown; fn: () => unknown }[] = [];
   const revert = vi.fn();
 
   const gsap = {
@@ -53,7 +53,7 @@ export function createFakeGsap() {
       return { revert: vi.fn() };
     }),
     matchMedia: vi.fn(() => ({
-      add: (conditions: unknown, fn: () => void) => mmCallbacks.push({ conditions, fn }),
+      add: (conditions: unknown, fn: () => unknown) => mmCallbacks.push({ conditions, fn }),
       revert,
     })),
   };
