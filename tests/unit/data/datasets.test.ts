@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { clinic } from '@/data/clinic';
+import { highlights } from '@/data/highlights';
+import { navigation, SECTION_IDS } from '@/data/navigation';
+import {
+  ClinicSchema,
+  HighlightsSchema,
+  NavigationSchema,
+  SiteSeoSchema,
+  StepsSchema,
+  TeamSchema,
+  TestimonialsSchema,
+} from '@/data/schemas';
+import { siteSeo } from '@/data/site';
+import { steps } from '@/data/steps';
+import { team } from '@/data/team';
+import { testimonials } from '@/data/testimonials';
+import { isValidPhone } from '@/lib/whatsapp/phone';
+
+/** Los datos se validan al importarse (build); aquí lo blindamos con tests explícitos. */
+describe('datasets de la clínica', () => {
+  it.each([
+    ['clinic', ClinicSchema, clinic],
+    ['highlights', HighlightsSchema, highlights],
+    ['steps', StepsSchema, steps],
+    ['team', TeamSchema, team],
+    ['testimonials', TestimonialsSchema, testimonials],
+    ['navigation', NavigationSchema, navigation],
+    ['siteSeo', SiteSeoSchema, siteSeo],
+  ] as const)('%s cumple su esquema', (_name, schema, data) => {
+    expect(schema.safeParse(data).success).toBe(true);
+  });
+
+  it('el WhatsApp de la clínica es un número válido para wa.me', () => {
+    expect(isValidPhone(clinic.whatsapp)).toBe(true);
+  });
+
+  it('la franja de destacados tiene al menos 4 elementos (diseño de 4 columnas)', () => {
+    expect(highlights.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('hay al menos un especialista destacado y un testimonio', () => {
+    expect(team.length).toBeGreaterThanOrEqual(1);
+    expect(testimonials.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('cada enlace de navegación apunta a una sección existente', () => {
+    for (const item of navigation) {
+      expect(SECTION_IDS).toContain(item.href.replace('#', ''));
+    }
+  });
+});

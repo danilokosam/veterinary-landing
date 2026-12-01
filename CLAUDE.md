@@ -23,7 +23,7 @@ Landing page comercial de una **clínica veterinaria** cuyo único objetivo de n
 | #   | Milestone                                                                                      | Estado       |
 | --- | ---------------------------------------------------------------------------------------------- | ------------ |
 | 1   | Base y documentación (Astro + Tailwind + TS + Vitest + Playwright, estructura, este archivo)   | ✅ Hecho     |
-| 2   | TDD core y datos: esquemas Zod, datos de la clínica, JSON-LD `VeterinaryCare`, módulo WhatsApp | ⏳ Pendiente |
+| 2   | TDD core y datos: esquemas Zod, datos de la clínica, JSON-LD `VeterinaryCare`, módulo WhatsApp | ✅ Hecho     |
 | 3   | UI estática y responsive de todas las secciones, con imágenes y fuentes optimizadas            | ⏳ Pendiente |
 | 4   | Animaciones GSAP + ScrollTrigger dentro del presupuesto de rendimiento                         | ⏳ Pendiente |
 | 5   | E2E completos, accesibilidad, auditoría de rendimiento y cierre de este documento              | ⏳ Pendiente |
@@ -69,6 +69,7 @@ npm run test:e2e            # Playwright: hace build + preview automáticamente
 npm run test:e2e:ui         # Playwright en modo UI
 npm run test:all            # check + unit + e2e  ← debe pasar antes de cada commit
 npm run format              # Prettier
+npm run og:image            # regenera public/og-image.png (1200×630) con sharp
 ```
 
 ## 5. Estructura de carpetas
@@ -119,6 +120,20 @@ npm run format              # Prettier
 7. **Nombres:** componentes `PascalCase.astro`; módulos `kebab-case.ts`; tests reflejan la ruta del
    módulo (`src/lib/whatsapp/build-url.ts` → `tests/unit/whatsapp/build-url.test.ts`).
 
+### Datos de la clínica (`src/data/`)
+
+- ⚠️ **Hoy son DATOS DE EJEMPLO** ("Clínica Veterinaria Huella Viva", Madrid, `+34 600 000 000`,
+  dominios `.example`). Antes de publicar se sustituyen en `clinic.ts`, `team.ts`,
+  `testimonials.ts` y `site.ts`, y se regenera la imagen OG (`scripts/generate-og-image.mjs`). No se
+  usa el número de ejemplo para pruebas manuales de envío, porque podría ser de alguien real.
+- Cada archivo exporta datos ya pasados por `Schema.parse()`: un dato inválido **rompe el build**.
+- Los esquemas (`schemas.ts`) imponen las reglas de diseño: exactamente 4 pasos numerados del 1 al 4,
+  al menos 4 destacados, ids únicos, horarios `HH:MM` con cierre posterior a la apertura,
+  teléfono E.164 y URLs `https`.
+- Las imágenes se referencian con **claves** (`image: 'gato-atigrado'`) que se resuelven en el
+  Milestone 3 contra un registro de `src/assets/images`; así los datos siguen siendo testeables en Node.
+- `SECTION_IDS` (`navigation.ts`) es la fuente de verdad de los ids de sección y las anclas.
+
 ## 7. Diseño y estilos
 
 ### Referencia visual
@@ -164,14 +179,21 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 
 ## 8. SEO local
 
-- `<html lang="es">`, `<title>` único (≤ 60 caracteres) y `meta description` (120–160 caracteres).
+- `<html lang="es">`, `<title>` único (10–60 caracteres) y `meta description` (70–160, ideal 120–160).
+  `buildPageMeta` **lanza en build** si se incumplen; los valores por defecto viven en `src/data/site.ts`.
 - `link rel="canonical"` absoluto (desde `site` en `astro.config.mjs`, configurable con
   `PUBLIC_SITE_URL`).
 - **Open Graph** (`og:title`, `og:description`, `og:image` 1200×630, `og:locale=es_ES`, `og:type`) y
   **Twitter Card** `summary_large_image`.
 - **JSON-LD `VeterinaryCare`** (subtipo de `LocalBusiness`), generado desde `src/data/` por
   `src/lib/seo/`: `name`, `url`, `telephone`, `address` (`PostalAddress`), `geo`,
-  `openingHoursSpecification`, `priceRange`, `image`, `sameAs`, `areaServed`. Validado con tests.
+  `openingHoursSpecification`, `priceRange`, `image`, `sameAs`, `areaServed`, `hasMap`,
+  `foundingDate` y un `ContactPoint` con la URL de WhatsApp (`hoursAvailable` 24 h si hay urgencias).
+- El JSON-LD se incrusta **siempre** con `serializeJsonLd()`, que escapa `< > &` y U+2028/U+2029:
+  ningún dato puede cerrar el `<script>`. Nunca `JSON.stringify` directo en `set:html`.
+- `BaseLayout` genera todo lo anterior. Cada página nueva solo pasa `title`/`description` (y, si
+  aplica, `jsonLd` extra); nunca escribe metaetiquetas a mano.
+- Imagen OG provisional: `public/og-image.png`, generada con `npm run og:image`.
 - Un único `<h1>` por página; jerarquía de encabezados sin saltos.
 - `sitemap-index.xml` (automático) y `robots.txt`.
 - Imágenes con `alt` descriptivo y en español.
@@ -224,9 +246,18 @@ script de tamaño de bundle en `scripts/`) que **rompen el build** si se supera 
 - Campos: nombre del dueño, nombre y tipo de mascota, motivo de consulta, urgencia u horario preferido.
 - Validación con **el mismo esquema Zod** en cliente y en tests. Errores accesibles (`aria-invalid`,
   `aria-describedby`, foco en el primer error, región `aria-live`).
-- `lib/whatsapp` (pura): normaliza el teléfono a formato E.164 sin `+`, sanitiza entradas (recorta,
-  colapsa espacios, elimina caracteres de control y limita la longitud), compone el mensaje con
-  saltos de línea y lo codifica con `encodeURIComponent` → `https://wa.me/<num>?text=<msg>`.
+- API de `@/lib/whatsapp` (pura, sin DOM):
+
+  | Función                                            | Responsabilidad                                                                                                                        |
+  | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+  | `sanitizeText(s)`                                  | NFC; elimina caracteres de control, invisibles y bidi; colapsa espacios. **No trunca**.                                                |
+  | `normalizePhone(s)` / `isValidPhone(s)`            | Solo dígitos E.164 (sin `+` ni `00`), de 8 a 15. Lanza `InvalidPhoneError`.                                                            |
+  | `ContactFormSchema`                                | Zod: sanitiza con `.overwrite()` y **después** valida la longitud. Mensajes en español.                                                |
+  | `PET_TYPES`, `URGENCY_LEVELS`, `PREFERRED_TIMES`   | Catálogos `{ value, label }` para pintar los selects o radios.                                                                         |
+  | `buildWhatsAppMessage(data, { clinicName })`       | Mensaje multilínea con etiquetas en negrita; elimina los símbolos de formato de WhatsApp que escriba el usuario.                       |
+  | `buildWhatsAppUrl(phone, msg?)`                    | `https://wa.me/<num>?text=<encodeURIComponent(msg)>`.                                                                                  |
+  | `createWhatsAppLink(input, { phone, clinicName })` | **Punto de entrada del formulario**: `{ ok: true, url, message, data }` o `{ ok: false, errors }` (un mensaje por campo). Nunca lanza. |
+
 - Apertura **síncrona dentro del handler del `submit`** (evita bloqueadores de pop-ups en móvil),
   con `window.open(url, '_blank', 'noopener,noreferrer')` y, si devuelve `null`, `location.href = url`.
 - Feedback visual claro: estado de envío, confirmación y enlace de respaldo "Abrir WhatsApp".
@@ -260,6 +291,9 @@ falle antes.
 | 2026-12-01 | E2E contra el build de producción | Mide el HTML/JS real que recibe el usuario.                                                 |
 | 2026-12-01 | Paleta Pino & Coral               | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                           |
 | 2026-12-01 | Sin frameworks de UI en cliente   | El JS mínimo se escribe con `<script>` de Astro en TS.                                      |
+| 2026-12-01 | Sanitizar sin truncar             | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.   |
+| 2026-12-01 | Imágenes de datos por clave       | Los datos se validan y testean en Node sin depender de `astro:assets`.                      |
+| 2026-12-01 | Imagen OG generada con sharp      | Provisional, coherente con la marca y regenerable con `npm run og:image`.                   |
 
 ## 14. Git
 
