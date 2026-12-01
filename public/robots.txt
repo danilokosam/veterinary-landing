@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.tu-veterinaria.com/sitemap-index.xml
