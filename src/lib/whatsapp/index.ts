@@ -43,3 +43,4 @@ export function createWhatsAppLink(
   const message = buildWhatsAppMessage(result.data, { clinicName: options.clinicName });
   return { ok: true, url: buildWhatsAppUrl(options.phone, message), message, data: result.data };
 }
+export * from './open';

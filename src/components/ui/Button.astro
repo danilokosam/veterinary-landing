@@ -1,0 +1,57 @@
+---
+type Variant = 'primary' | 'dark' | 'outline-light' | 'outline-dark';
+type Size = 'sm' | 'md' | 'lg';
+
+interface Props {
+  href?: string;
+  variant?: Variant;
+  size?: Size;
+  type?: 'button' | 'submit';
+  /** Abre en pestaña nueva con rel seguro. */
+  external?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | boolean | undefined;
+  'aria-label'?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  external = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+const base =
+  'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors duration-200 select-none';
+
+const variants: Record<Variant, string> = {
+  // Contraste verificado: pine-950 sobre coral-500 = 5.87:1
+  primary:
+    'bg-coral-500 text-pine-950 hover:bg-coral-400 shadow-[0_8px_24px_-10px_rgb(242_112_79/0.7)]',
+  dark: 'bg-pine-900 text-cream-50 hover:bg-pine-800',
+  'outline-light': 'text-cream-50 ring-1 ring-pine-200/40 ring-inset hover:bg-pine-800/70',
+  'outline-dark': 'text-pine-800 ring-1 ring-pine-700/30 ring-inset hover:bg-pine-100',
+};
+
+const sizes: Record<Size, string> = {
+  sm: 'h-10 px-4 text-sm',
+  md: 'h-12 px-6 text-[0.95rem]',
+  lg: 'h-14 px-7 text-base',
+};
+
+const classes = [base, variants[variant], sizes[size], className].filter(Boolean).join(' ');
+const externalAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+{href ? (
+  <a href={href} class={classes} {...externalAttrs} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class={classes} {...rest}>
+    <slot />
+  </button>
+)}

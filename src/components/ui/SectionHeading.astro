@@ -1,0 +1,41 @@
+---
+type Tone = 'light' | 'dark' | 'accent';
+
+interface Props {
+  eyebrow?: string | undefined;
+  title: string;
+  subtitle?: string | undefined;
+  align?: 'left' | 'center';
+  /** Fondo sobre el que se pinta: claro, oscuro (pino) o acento (coral). */
+  tone?: Tone;
+  id?: string;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  subtitle,
+  align = 'left',
+  tone = 'light',
+  id,
+  class: className,
+} = Astro.props;
+
+const colors: Record<Tone, { eyebrow: string; title: string; subtitle: string }> = {
+  light: { eyebrow: 'text-coral-700', title: 'text-ink', subtitle: 'text-muted' },
+  dark: { eyebrow: 'text-coral-400', title: 'text-cream-50', subtitle: 'text-pine-200' },
+  accent: { eyebrow: 'text-pine-900', title: 'text-pine-950', subtitle: 'text-pine-900' },
+};
+const c = colors[tone];
+---
+
+<div class:list={[align === 'center' && 'mx-auto text-center', 'max-w-2xl', className]}>
+  {eyebrow && (
+    <p class:list={['text-sm font-semibold tracking-[0.14em] uppercase', c.eyebrow]}>{eyebrow}</p>
+  )}
+  <h2 id={id} class:list={['mt-3 font-display text-section font-semibold text-balance', c.title]}>
+    {title}
+  </h2>
+  {subtitle && <p class:list={['mt-4 text-lg text-pretty', c.subtitle]}>{subtitle}</p>}
+</div>

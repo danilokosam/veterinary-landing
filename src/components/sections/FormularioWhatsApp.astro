@@ -1,0 +1,246 @@
+---
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { clinic } from '@/data/clinic';
+import { pageContent } from '@/data/content';
+import { FIELD_LIMITS, PET_TYPES, PREFERRED_TIMES, URGENCY_LEVELS } from '@/lib/whatsapp/schema';
+
+const { form } = pageContent;
+const titleId = 'cita-titulo';
+
+const control =
+  'block w-full rounded-xl border-0 bg-cream-50 px-4 py-3 text-ink ring-1 ring-cream-200 ring-inset transition-shadow placeholder:text-muted/70 focus:ring-2 focus:ring-pine-600 focus:outline-none aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-coral-600';
+const label = 'mb-2 block text-sm font-semibold text-ink';
+const error = 'mt-1.5 text-sm font-medium text-coral-700 empty:hidden';
+---
+
+<section id="cita" class="bg-cream-50 py-20 sm:py-24">
+  <div class="container-page grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <div>
+      <SectionHeading
+        id={titleId}
+        eyebrow={form.eyebrow}
+        title={form.title}
+        subtitle={form.subtitle}
+      />
+      <ul class="mt-8 space-y-3">
+        {form.benefits.map((benefit) => (
+          <li class="flex items-start gap-3 text-ink">
+            <Icon name="check" size={22} class="shrink-0 text-pine-700" />
+            {benefit}
+          </li>
+        ))}
+      </ul>
+      <div class="mt-10 rounded-card bg-pine-900 p-6 text-cream-50">
+        <p class="flex items-center gap-2 font-semibold">
+          <Icon name="clock" size={18} class="text-coral-400" /> Horario
+        </p>
+        <ul class="mt-3 space-y-1 text-pine-200">
+          {clinic.openingHoursDisplay.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+        <a
+          href={`tel:${clinic.phone}`}
+          class="mt-5 inline-flex items-center gap-2 font-semibold text-cream-50 underline-offset-4 hover:underline"
+        >
+          <Icon name="phone" size={18} class="text-coral-400" />
+          ¿Prefieres llamar? {clinic.phoneDisplay}
+        </a>
+      </div>
+    </div>
+
+    <div class="rounded-[1.75rem] bg-white p-6 shadow-card ring-1 ring-cream-200 sm:p-9">
+      <form
+        aria-labelledby={titleId}
+        novalidate
+        data-whatsapp-form
+        data-phone={clinic.whatsapp}
+        data-clinic-name={clinic.name}
+        class="grid gap-5"
+      >
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="f-ownerName" class={label}>
+              Tu nombre
+            </label>
+            <input
+              id="f-ownerName"
+              name="ownerName"
+              type="text"
+              autocomplete="name"
+              required
+              maxlength={FIELD_LIMITS.ownerName.max}
+              aria-describedby="f-ownerName-error"
+              class={control}
+            />
+            <p id="f-ownerName-error" class={error} data-field-error="ownerName"></p>
+          </div>
+          <div>
+            <label for="f-petName" class={label}>
+              Nombre de tu mascota
+            </label>
+            <input
+              id="f-petName"
+              name="petName"
+              type="text"
+              autocomplete="off"
+              required
+              maxlength={FIELD_LIMITS.petName.max}
+              aria-describedby="f-petName-error"
+              class={control}
+            />
+            <p id="f-petName-error" class={error} data-field-error="petName"></p>
+          </div>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="f-petType" class={label}>
+              Tipo de mascota
+            </label>
+            <select
+              id="f-petType"
+              name="petType"
+              required
+              aria-describedby="f-petType-error"
+              class={control}
+            >
+              <option value="" selected disabled>
+                Selecciona…
+              </option>
+              {PET_TYPES.map((o) => (
+                <option value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            <p id="f-petType-error" class={error} data-field-error="petType"></p>
+          </div>
+          <div>
+            <label for="f-preferredTime" class={label}>
+              Horario preferido
+            </label>
+            <select
+              id="f-preferredTime"
+              name="preferredTime"
+              required
+              aria-describedby="f-preferredTime-error"
+              class={control}
+            >
+              <option value="" selected disabled>
+                Selecciona…
+              </option>
+              {PREFERRED_TIMES.map((o) => (
+                <option value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            <p id="f-preferredTime-error" class={error} data-field-error="preferredTime"></p>
+          </div>
+        </div>
+
+        <div>
+          <label for="f-reason" class={label}>
+            Motivo de la consulta
+          </label>
+          <textarea
+            id="f-reason"
+            name="reason"
+            rows="4"
+            required
+            maxlength={FIELD_LIMITS.reason.max}
+            placeholder="Ej.: vacuna anual, cojea desde ayer, no come…"
+            aria-describedby="f-reason-error"
+            class:list={[control, 'resize-y']}
+          ></textarea>
+          <p id="f-reason-error" class={error} data-field-error="reason"></p>
+        </div>
+
+        <fieldset aria-describedby="f-urgency-error">
+          <legend class={label}>Urgencia</legend>
+          <div class="grid gap-2.5 sm:grid-cols-3">
+            {URGENCY_LEVELS.map((o) => (
+              <label class="flex cursor-pointer items-center gap-2.5 rounded-xl bg-cream-50 px-4 py-3 text-sm font-medium text-ink ring-1 ring-cream-200 ring-inset has-checked:bg-pine-100 has-checked:ring-2 has-checked:ring-pine-600">
+                <input
+                  type="radio"
+                  name="urgency"
+                  value={o.value}
+                  required
+                  class="size-4 accent-pine-700"
+                />
+                {o.label}
+              </label>
+            ))}
+          </div>
+          <p id="f-urgency-error" class={error} data-field-error="urgency"></p>
+        </fieldset>
+
+        <Button type="submit" size="lg" class="mt-1 w-full">
+          <Icon name="whatsapp" size={20} />
+          {form.submitLabel}
+        </Button>
+
+        <div role="status" aria-live="polite" data-form-status>
+          <p
+            hidden
+            data-form-error-summary
+            class="rounded-xl bg-coral-500/10 px-4 py-3 text-sm font-medium text-coral-700"
+          >
+            {form.errorSummary}
+          </p>
+          <div hidden data-form-success class="rounded-xl bg-pine-100 p-5 text-pine-900">
+            <p class="flex items-center gap-2 font-display text-lg font-semibold">
+              <Icon name="check" size={22} class="text-pine-700" />
+              {form.successTitle}
+            </p>
+            <p class="mt-1.5 text-sm">{form.successBody}</p>
+            <a
+              href="#cita"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-form-fallback
+              class="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-pine-900 px-5 text-sm font-semibold text-cream-50 hover:bg-pine-800"
+            >
+              <Icon name="whatsapp" size={18} />
+              Abrir WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <p class="flex items-start gap-2 text-xs text-muted">
+          <Icon name="shield" size={16} class="mt-px shrink-0" />
+          {form.privacyNote}
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  // El controlador (con Zod) se descarga en diferido: al acercarse el formulario al viewport
+  // o al primer foco. Así el JS inicial de la página se mantiene mínimo.
+  const form = document.querySelector<HTMLFormElement>('[data-whatsapp-form]');
+
+  if (form) {
+    let controller: Promise<typeof import('./FormularioWhatsApp.client')> | undefined;
+    const load = () => (controller ??= import('./FormularioWhatsApp.client'));
+
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          void load();
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    ).observe(form);
+    form.addEventListener('focusin', () => void load(), { once: true });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const { handleSubmit } = await load();
+      handleSubmit(form);
+    });
+    form.addEventListener('input', async () => (await load()).revalidate(form));
+    form.addEventListener('change', async () => (await load()).revalidate(form));
+  }
+</script>

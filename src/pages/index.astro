@@ -1,29 +1,32 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { clinic } from '@/data/clinic';
-import { buildWhatsAppUrl } from '@/lib/whatsapp';
-
-// Placeholder hasta el Milestone 3: las secciones reales sustituyen este bloque.
-const whatsappUrl = buildWhatsAppUrl(
-  clinic.whatsapp,
-  `¡Hola, ${clinic.shortName}! Quiero pedir cita.`,
-);
+import EquipoVeterinario from '@/components/sections/EquipoVeterinario.astro';
+import Footer from '@/components/sections/Footer.astro';
+import FormularioWhatsApp from '@/components/sections/FormularioWhatsApp.astro';
+import FranjaDestacados from '@/components/sections/FranjaDestacados.astro';
+import Hero from '@/components/sections/Hero.astro';
+import Navbar from '@/components/sections/Navbar.astro';
+import PasosAtencion from '@/components/sections/PasosAtencion.astro';
+import Testimonios from '@/components/sections/Testimonios.astro';
+import WhatsAppFlotante from '@/components/sections/WhatsAppFlotante.astro';
 ---
 
 <BaseLayout>
-  <main class="grid min-h-dvh place-items-center bg-pine-900 text-cream-50">
-    <div class="container-page py-24 text-center">
-      <p class="text-sm font-semibold tracking-widest text-coral-400 uppercase">Milestone 2</p>
-      <h1 class="mt-4 font-display text-display">{clinic.name}</h1>
-      <p class="mx-auto mt-6 max-w-prose text-pine-200">{clinic.tagline}</p>
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="mt-10 inline-flex rounded-full bg-coral-500 px-7 py-3 font-semibold text-pine-950"
-      >
-        Pedir cita por WhatsApp
-      </a>
-    </div>
+  <a
+    href="#contenido"
+    class="sr-only z-50 rounded-full bg-coral-500 px-5 py-3 font-semibold text-pine-950 focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+  >
+    Saltar al contenido
+  </a>
+  <Navbar />
+  <main id="contenido">
+    <Hero />
+    <FranjaDestacados />
+    <PasosAtencion />
+    <EquipoVeterinario />
+    <Testimonios />
+    <FormularioWhatsApp />
   </main>
+  <Footer />
+  <WhatsAppFlotante />
 </BaseLayout>

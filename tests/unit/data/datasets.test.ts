@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { clinic } from '@/data/clinic';
+import { pageContent } from '@/data/content';
 import { highlights } from '@/data/highlights';
 import { navigation, SECTION_IDS } from '@/data/navigation';
 import {
   ClinicSchema,
   HighlightsSchema,
   NavigationSchema,
+  PageContentSchema,
   SiteSeoSchema,
   StepsSchema,
   TeamSchema,
@@ -27,6 +29,7 @@ describe('datasets de la clínica', () => {
     ['testimonials', TestimonialsSchema, testimonials],
     ['navigation', NavigationSchema, navigation],
     ['siteSeo', SiteSeoSchema, siteSeo],
+    ['pageContent', PageContentSchema, pageContent],
   ] as const)('%s cumple su esquema', (_name, schema, data) => {
     expect(schema.safeParse(data).success).toBe(true);
   });
@@ -47,6 +50,30 @@ describe('datasets de la clínica', () => {
   it('cada enlace de navegación apunta a una sección existente', () => {
     for (const item of navigation) {
       expect(SECTION_IDS).toContain(item.href.replace('#', ''));
+    }
+  });
+
+  it('las secciones de la landing siguen el orden de la referencia', () => {
+    expect(SECTION_IDS).toEqual([
+      'inicio',
+      'servicios',
+      'como-funciona',
+      'equipo',
+      'opiniones',
+      'cita',
+      'contacto',
+    ]);
+  });
+
+  it('todos los CTA internos del contenido apuntan a secciones existentes', () => {
+    const hrefs = [
+      pageContent.hero.primaryCta.href,
+      pageContent.hero.secondaryCta.href,
+      pageContent.hero.bottomCta.href,
+      pageContent.team.cta.href,
+    ];
+    for (const href of hrefs.filter((h) => h.startsWith('#'))) {
+      expect(SECTION_IDS).toContain(href.slice(1));
     }
   });
 });

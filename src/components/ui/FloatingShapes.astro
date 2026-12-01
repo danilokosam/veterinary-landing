@@ -1,0 +1,87 @@
+---
+/**
+ * Formas decorativas (aria-hidden). Posición con top/left en % y rotación con la propiedad
+ * CSS `rotate` (independiente de `transform`), para que GSAP pueda animar `transform` en el
+ * Milestone 4 sin pisarla. `data-parallax-speed` lo leerá la capa de animaciones.
+ */
+export type ShapeType = 'diamond' | 'ring' | 'dot' | 'squiggle' | 'sparkle' | 'heart' | 'paw';
+
+export interface Shape {
+  type: ShapeType;
+  top: string;
+  left: string;
+  size: number;
+  color: string;
+  rotate?: number;
+  speed?: number;
+}
+
+interface Props {
+  shapes: Shape[];
+  class?: string;
+}
+
+const { shapes, class: className } = Astro.props;
+---
+
+<div aria-hidden="true" class:list={['pointer-events-none absolute inset-0', className]}>
+  {shapes.map((s) => (
+    <span
+      data-decor
+      data-parallax-speed={s.speed ?? 0}
+      class:list={['absolute block', s.color]}
+      style={`top:${s.top};left:${s.left};width:${s.size}px;height:${s.size}px;rotate:${s.rotate ?? 0}deg`}
+    >
+      <svg viewBox="0 0 24 24" class="size-full" fill="none">
+        {s.type === 'diamond' && (
+          <rect
+            x="5"
+            y="5"
+            width="14"
+            height="14"
+            rx="2"
+            fill="currentColor"
+            transform="rotate(45 12 12)"
+          />
+        )}
+        {s.type === 'ring' && (
+          <circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.5" />
+        )}
+        {s.type === 'dot' && <circle cx="12" cy="12" r="7" fill="currentColor" />}
+        {s.type === 'squiggle' && (
+          <path
+            d="M2 14c3-6 5 6 8 0s5 6 8 0 3-4 4-2"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+        )}
+        {s.type === 'sparkle' && (
+          <path
+            d="M12 2v6M12 16v6M2 12h6M16 12h6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        )}
+        {s.type === 'heart' && (
+          <path
+            d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        )}
+        {s.type === 'paw' && (
+          <g fill="currentColor">
+            <ellipse cx="12" cy="16" rx="5" ry="4" />
+            <circle cx="5.5" cy="10" r="2.2" />
+            <circle cx="9.5" cy="6" r="2.2" />
+            <circle cx="14.5" cy="6" r="2.2" />
+            <circle cx="18.5" cy="10" r="2.2" />
+          </g>
+        )}
+      </svg>
+    </span>
+  ))}
+</div>

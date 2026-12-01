@@ -1,0 +1,91 @@
+---
+import Button from '@/components/ui/Button.astro';
+import FloatingShapes, { type Shape } from '@/components/ui/FloatingShapes.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ResponsiveImage from '@/components/ui/ResponsiveImage.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { clinic } from '@/data/clinic';
+import { pageContent } from '@/data/content';
+import { team } from '@/data/team';
+
+const [featured] = team;
+if (!featured) throw new Error('El equipo necesita al menos un especialista destacado.');
+
+// Formas que tendrán parallax suave en el Milestone 4 (la foto se queda fija).
+const shapes: Shape[] = [
+  {
+    type: 'diamond',
+    top: '8%',
+    left: '4%',
+    size: 36,
+    color: 'text-pine-200',
+    rotate: 8,
+    speed: 0.6,
+  },
+  { type: 'dot', top: '10%', left: '90%', size: 14, color: 'text-coral-500', speed: 0.9 },
+  { type: 'squiggle', top: '52%', left: '86%', size: 64, color: 'text-pine-700', speed: 0.4 },
+  {
+    type: 'diamond',
+    top: '80%',
+    left: '0%',
+    size: 28,
+    color: 'text-coral-500',
+    rotate: 20,
+    speed: 0.8,
+  },
+  { type: 'ring', top: '38%', left: '-2%', size: 42, color: 'text-pine-600/50', speed: 0.5 },
+  {
+    type: 'diamond',
+    top: '90%',
+    left: '88%',
+    size: 22,
+    color: 'text-pine-200',
+    rotate: -10,
+    speed: 0.7,
+  },
+  { type: 'sparkle', top: '0%', left: '62%', size: 22, color: 'text-coral-400', speed: 0.3 },
+];
+---
+
+<section id="equipo" class="relative overflow-hidden bg-cream-100 py-20 sm:py-24">
+  <div class="container-page grid items-center gap-14 lg:grid-cols-2">
+    <div>
+      <SectionHeading eyebrow={pageContent.team.eyebrow} title={pageContent.team.title} />
+
+      <div class="mt-8">
+        <h3 class="font-display text-2xl font-semibold text-pine-800">{featured.name}</h3>
+        <p class="mt-1 font-medium text-coral-700">{featured.role}</p>
+        <p class="mt-5 max-w-xl text-lg text-pretty text-muted">{featured.bio}</p>
+        <ul class="mt-6 space-y-2.5">
+          {featured.credentials.map((credential) => (
+            <li class="flex items-start gap-2.5 text-ink">
+              <Icon name="check" size={20} class="mt-0.5 shrink-0 text-pine-700" />
+              {credential}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="mt-9 flex flex-wrap items-center gap-3">
+        <Button href={pageContent.team.cta.href}>{pageContent.team.cta.label}</Button>
+        <Button href={`tel:${clinic.phone}`} variant="outline-dark">
+          <Icon name="phone" size={18} />
+          {clinic.phoneDisplay}
+        </Button>
+      </div>
+    </div>
+
+    <div class="relative mx-auto w-full max-w-sm" data-team-visual>
+      <div class="relative aspect-[17/30] max-h-[34rem] overflow-hidden rounded-t-[999px] rounded-b-[2rem] bg-pine-100 shadow-card ring-8 ring-cream-50">
+        <ResponsiveImage
+          image={featured.image}
+          alt={featured.imageAlt}
+          sizes="(min-width: 640px) 340px, 80vw"
+          widths={[340]}
+          class="size-full object-cover"
+        />
+      </div>
+      <FloatingShapes shapes={shapes} class="-inset-x-16 -inset-y-8 z-10" />
+    </div>
+  </div>
+</section>

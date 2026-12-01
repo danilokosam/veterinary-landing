@@ -6,7 +6,7 @@ export const team = TeamSchema.parse([
     id: 'laura-martin',
     name: 'Dra. Laura Martín',
     role: 'Directora médica · Medicina interna',
-    bio: 'Más de 12 años cuidando de perros y gatos. Lidera un equipo que combina rigor clínico, tecnología de diagnóstico y un trato cercano con cada familia.',
+    bio: 'Más de 25 años cuidando de perros y gatos. Lidera un equipo que combina rigor clínico, tecnología de diagnóstico y un trato cercano con cada familia.',
     credentials: [
       'Colegiada n.º 0000 (ejemplo)',
       'Máster en Medicina Interna de Pequeños Animales',

@@ -1,0 +1,42 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '@/assets/images';
+
+interface Props {
+  /** Clave del registro de imágenes (`src/assets/images/<clave>.jpg`). */
+  image: string;
+  alt: string;
+  /** Atributo `sizes` real del layout: imprescindible para que el navegador elija bien. */
+  sizes: string;
+  widths: number[];
+  /** Solo para la imagen LCP (hero): carga inmediata y prioridad alta. */
+  priority?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | boolean | undefined;
+}
+
+const { image, alt, sizes, widths, priority = false, class: className, ...rest } = Astro.props;
+const src = resolveImage(image);
+
+// Nunca generamos variantes más grandes que el original.
+const usableWidths = [...new Set([...widths.filter((w) => w < src.width), src.width])].sort(
+  (a, b) => a - b,
+);
+const priorityAttrs = priority
+  ? ({ loading: 'eager', fetchpriority: 'high' } as const)
+  : ({ loading: 'lazy' } as const);
+---
+
+<Picture
+  src={src}
+  alt={alt}
+  sizes={sizes}
+  widths={usableWidths}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  quality={60}
+  decoding="async"
+  class={className}
+  {...priorityAttrs}
+  {...rest}
+/>

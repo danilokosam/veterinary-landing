@@ -8,6 +8,7 @@ export const SECTION_IDS = [
   'equipo',
   'opiniones',
   'cita',
+  'contacto',
 ] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 

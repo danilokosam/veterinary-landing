@@ -1,0 +1,38 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import { pageContent } from '@/data/content';
+import { steps } from '@/data/steps';
+---
+
+<section id="como-funciona" class="bg-gradient-to-b from-cream-100 to-cream-50 py-20 sm:py-24">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow={pageContent.steps.eyebrow}
+      title={pageContent.steps.title}
+      subtitle={pageContent.steps.subtitle}
+      align="center"
+    />
+
+    <ol class="mt-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8" data-steps>
+      {steps.map((step) => (
+        <li class="flex flex-col items-center text-center" data-step>
+          <span class="grid size-20 place-items-center text-pine-700" data-step-icon>
+            <Icon name={step.icon} size={56} strokeWidth={1.25} />
+          </span>
+          <div class="relative my-6 flex w-full items-center justify-center">
+            <span aria-hidden="true" class="absolute inset-x-8 h-px bg-cream-200" />
+            <span
+              class="relative grid size-9 place-items-center rounded-lg bg-coral-500 font-semibold text-pine-950"
+              data-step-number
+            >
+              {step.number}
+            </span>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-ink">{step.title}</h3>
+          <p class="mt-3 max-w-[16rem] text-muted">{step.description}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

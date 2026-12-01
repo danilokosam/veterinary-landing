@@ -1,6 +1,51 @@
 @import 'tailwindcss';
 
 /*
+ * Fuentes self-hosted (subset latin, eje wght). Fraunces se precarga en BaseLayout (titular del hero).
+ * Los fallbacks "* Fallback" usan size-adjust/ascent/descent calculados con fontkit frente a
+ * Georgia/Arial para que el cambio de fuente (font-display: swap) no provoque CLS.
+ */
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia');
+  size-adjust: 115.07%;
+  ascent-override: 84.99%;
+  descent-override: 22.16%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 106.09%;
+  ascent-override: 91.32%;
+  descent-override: 22.74%;
+  line-gap-override: 0%;
+}
+
+/*
  * Design tokens — fuente única de verdad del sistema visual.
  * Paleta "Pino & Coral" (deliberadamente distinta del ámbar/marrón de la referencia).
  * Contrastes verificados (WCAG AA ≥ 4.5:1) documentados en CLAUDE.md §5.
@@ -34,9 +79,11 @@
   /* Marca de terceros: solo para el icono/indicador de WhatsApp */
   --color-whatsapp: #25d366;
 
-  /* Tipografía (fuentes self-hosted, se cargan en el Milestone 3) */
-  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Tipografía (fuentes self-hosted, ver @font-face arriba) */
+  --font-display: 'Fraunces Variable', 'Fraunces Fallback', Georgia, serif;
+  --font-sans:
+    'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
 
   /* Escala fluida para titulares (mobile-first) */
   --text-display: clamp(2.5rem, 1.6rem + 4.2vw, 4.5rem);
@@ -73,4 +120,12 @@
 
 @utility container-page {
   @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12;
+}
+
+/* Oculta la barra de scroll en carruseles horizontales (siguen siendo desplazables). */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }

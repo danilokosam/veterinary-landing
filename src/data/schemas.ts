@@ -159,3 +159,48 @@ export type TeamMember = z.infer<typeof TeamMemberSchema>;
 export type Testimonial = z.infer<typeof TestimonialSchema>;
 export type NavItem = z.infer<typeof NavItemSchema>;
 export type SiteSeo = z.infer<typeof SiteSeoSchema>;
+
+/* ───────────── Textos de la página ───────────── */
+
+const LinkSchema = z.object({
+  label: nonEmpty(40),
+  href: z.string().regex(/^(#[a-z0-9-]+|https:\/\/\S+)$/, 'Ancla interna o URL https'),
+});
+
+const SectionHeadingSchema = z.object({
+  eyebrow: nonEmpty(40).optional(),
+  title: nonEmpty(80),
+  subtitle: nonEmpty(240).optional(),
+});
+
+export const PageContentSchema = z.object({
+  hero: z.object({
+    eyebrow: nonEmpty(60),
+    title: nonEmpty(40),
+    titleAccent: nonEmpty(30),
+    subtitle: nonEmpty(220),
+    primaryCta: LinkSchema,
+    secondaryCta: LinkSchema,
+    trust: z.array(z.object({ value: nonEmpty(12), label: nonEmpty(40) })).max(3),
+    bottomTitle: nonEmpty(80),
+    bottomCta: LinkSchema,
+    image: imageKey,
+    imageAlt: nonEmpty(140),
+  }),
+  highlights: SectionHeadingSchema,
+  steps: SectionHeadingSchema,
+  team: SectionHeadingSchema.extend({ cta: LinkSchema }),
+  testimonials: SectionHeadingSchema,
+  form: SectionHeadingSchema.extend({
+    benefits: z.array(nonEmpty(80)).min(1).max(4),
+    submitLabel: nonEmpty(30),
+    successTitle: nonEmpty(40),
+    successBody: nonEmpty(200),
+    errorSummary: nonEmpty(120),
+    privacyNote: nonEmpty(200),
+  }),
+  footer: z.object({ about: nonEmpty(300) }),
+});
+
+export type PageContent = z.infer<typeof PageContentSchema>;
+export type Link = z.infer<typeof LinkSchema>;

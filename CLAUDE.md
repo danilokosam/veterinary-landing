@@ -24,7 +24,7 @@ Landing page comercial de una **clínica veterinaria** cuyo único objetivo de n
 | --- | ---------------------------------------------------------------------------------------------- | ------------ |
 | 1   | Base y documentación (Astro + Tailwind + TS + Vitest + Playwright, estructura, este archivo)   | ✅ Hecho     |
 | 2   | TDD core y datos: esquemas Zod, datos de la clínica, JSON-LD `VeterinaryCare`, módulo WhatsApp | ✅ Hecho     |
-| 3   | UI estática y responsive de todas las secciones, con imágenes y fuentes optimizadas            | ⏳ Pendiente |
+| 3   | UI estática y responsive de todas las secciones, con imágenes y fuentes optimizadas            | ✅ Hecho     |
 | 4   | Animaciones GSAP + ScrollTrigger dentro del presupuesto de rendimiento                         | ⏳ Pendiente |
 | 5   | E2E completos, accesibilidad, auditoría de rendimiento y cierre de este documento              | ⏳ Pendiente |
 
@@ -130,8 +130,9 @@ npm run og:image            # regenera public/og-image.png (1200×630) con sharp
 - Los esquemas (`schemas.ts`) imponen las reglas de diseño: exactamente 4 pasos numerados del 1 al 4,
   al menos 4 destacados, ids únicos, horarios `HH:MM` con cierre posterior a la apertura,
   teléfono E.164 y URLs `https`.
-- Las imágenes se referencian con **claves** (`image: 'gato-atigrado'`) que se resuelven en el
-  Milestone 3 contra un registro de `src/assets/images`; así los datos siguen siendo testeables en Node.
+- Las imágenes se referencian con **claves** (`image: 'gato-atigrado'`) que `resolveImage()`
+  (`src/assets/images/index.ts`) traduce en build; así los datos siguen siendo testeables en Node.
+- Los textos de la página (hero, encabezados de sección y formulario) viven en `content.ts`.
 - `SECTION_IDS` (`navigation.ts`) es la fuente de verdad de los ids de sección y las anclas.
 
 ## 7. Diseño y estilos
@@ -146,16 +147,16 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 
 ### Paleta "Pino & Coral" (deliberadamente distinta del ámbar/marrón de la referencia)
 
-| Token                    | Hex                   | Uso                                                                     |
-| ------------------------ | --------------------- | ----------------------------------------------------------------------- |
-| `pine-950` / `pine-900`  | `#0b1f1c` / `#10302b` | Fondos oscuros: hero, testimonios, footer                               |
-| `pine-700`               | `#1d5a4f`             | Texto de acento sobre claro, iconos                                     |
-| `pine-200` / `pine-100`  | `#cfe3dc` / `#e4f0eb` | Texto secundario sobre oscuro / superficies suaves                      |
-| `coral-500`              | `#f2704f`             | CTA primario (con texto `pine-950`), franja destacada, números de pasos |
-| `coral-700`              | `#b8411f`             | Enlaces y acentos sobre fondo claro; CTA con texto blanco               |
-| `cream-50` / `cream-100` | `#fbf8f3` / `#f3ede2` | Fondos claros                                                           |
-| `ink` / `muted`          | `#1b2422` / `#56635f` | Texto principal / secundario                                            |
-| `whatsapp`               | `#25d366`             | **Solo** el icono o indicador de WhatsApp, nunca como fondo de texto    |
+| Token                    | Hex                   | Uso                                                                      |
+| ------------------------ | --------------------- | ------------------------------------------------------------------------ |
+| `pine-950` / `pine-900`  | `#0b1f1c` / `#10302b` | Fondos oscuros: hero, testimonios, footer                                |
+| `pine-700`               | `#1d5a4f`             | Texto de acento sobre claro, iconos                                      |
+| `pine-200` / `pine-100`  | `#cfe3dc` / `#e4f0eb` | Texto secundario sobre oscuro / superficies suaves                       |
+| `coral-500`              | `#f2704f`             | CTA primario (con texto `pine-950`), franja destacada, números de pasos  |
+| `coral-700`              | `#b8411f`             | Enlaces y acentos sobre fondo claro; CTA con texto blanco                |
+| `cream-50` / `cream-100` | `#fbf8f3` / `#f3ede2` | Fondos claros                                                            |
+| `ink` / `muted`          | `#1b2422` / `#56635f` | Texto principal / secundario                                             |
+| `whatsapp`               | `#25d366`             | Solo icono/indicador de WhatsApp (y fondo del botón flotante, sin texto) |
 
 **Contrastes verificados (WCAG AA ≥ 4.5:1):** `pine-950` sobre `coral-500` = 5.87 · blanco sobre
 `coral-700` = 5.51 · blanco sobre `pine-900` = 14.19 · `ink` sobre `cream-50` = 14.99 · `muted` sobre
@@ -166,8 +167,41 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 
 - `font-display` → **Fraunces Variable** (serif, titulares, eco del estilo de la referencia).
 - `font-sans` → **Inter Variable** (texto y UI).
-- Fuentes **self-hosted** (woff2, subset latin), `font-display: swap`, solo se **precarga** la fuente
-  del titular del hero. Fallbacks métricos para minimizar el CLS. Nada de Google Fonts por CDN.
+- Fuentes **self-hosted** en `src/assets/fonts/` (woff2, subset latin, eje `wght`, OFL), con
+  `font-display: swap`. Solo se **precarga** Fraunces (titular del hero), en `BaseLayout` con `?url`.
+- Fallbacks métricos `Fraunces Fallback` (Georgia) e `Inter Fallback` (Arial), con `size-adjust` y
+  `*-override` calculados con fontkit, para que el swap no mueva el layout. Si se cambia de fuente,
+  hay que recalcularlos. Nada de Google Fonts por CDN.
+
+### Imágenes
+
+- Los **maestros JPEG** van en `src/assets/images/<clave>.jpg` (≤ 1600 px de lado). Créditos y
+  licencias en `src/assets/images/CREDITS.md`: hoy son fotos **CC0 provisionales** de Openverse
+  (StockSnap, WordPress Photo Directory y rawpixel). Unsplash bloquea la descarga automatizada; no
+  se sortea.
+- Se renderizan **siempre** con `ui/ResponsiveImage.astro`, que usa `<Picture>` de `astro:assets` con
+  **AVIF + WebP** (y JPG de respaldo), `widths` y `sizes` reales, y `width`/`height` (cero CLS).
+- **Carga diferida por defecto** (`loading="lazy"`, `decoding="async"`): el navegador no descarga una
+  imagen hasta que el usuario se acerca a ella. La **única excepción es la imagen del hero**
+  (`priority`), porque es candidata a LCP: diferirla empeoraría la carga percibida.
+- Un test unitario impide claves sin archivo y archivos huérfanos; los E2E verifican `loading`,
+  `fetchpriority`, AVIF/WebP y que las imágenes lejanas no se piden al cargar.
+- En el test E2E de lazy loading se emula 4G por CDP: Chrome precarga a 1250 px en 4G, pero a
+  unos 3000 px con conexión desconocida (como en local), y sin la emulación el test no sería determinista.
+
+### Componentes
+
+- `ui/`: `Button` (variantes `primary`/`dark`/`outline-light`/`outline-dark`), `Icon` (Lucide +
+  Simple Icons, SVG estático; decorativo salvo que reciba `label`), `SectionHeading` (tonos
+  `light`/`dark`/`accent`), `ResponsiveImage`, `FloatingShapes` (decoración `aria-hidden` con
+  `data-decor` y `data-parallax-speed` para el Milestone 4; la rotación usa la propiedad CSS `rotate`
+  para no chocar con el `transform` de GSAP).
+- `sections/`: `Navbar` (menú móvil con **Popover API** nativa), `Hero`, `FranjaDestacados`
+  (scroll-snap en móvil, 4 columnas en desktop), `PasosAtencion`, `EquipoVeterinario`,
+  `Testimonios` (carrusel con scroll-snap y puntos), `FormularioWhatsApp` (+ `.client.ts`), `Footer`
+  y `WhatsAppFlotante`.
+- Hooks de test y animación estables: `data-hero-image`, `data-highlight`, `data-step`,
+  `data-step-number`, `data-step-icon`, `data-decor`, `data-slide`, `data-dot`, `data-field-error`.
 
 ### Reglas de Tailwind
 
@@ -258,9 +292,16 @@ script de tamaño de bundle en `scripts/`) que **rompen el build** si se supera 
   | `buildWhatsAppUrl(phone, msg?)`                    | `https://wa.me/<num>?text=<encodeURIComponent(msg)>`.                                                                                  |
   | `createWhatsAppLink(input, { phone, clinicName })` | **Punto de entrada del formulario**: `{ ok: true, url, message, data }` o `{ ok: false, errors }` (un mensaje por campo). Nunca lanza. |
 
-- Apertura **síncrona dentro del handler del `submit`** (evita bloqueadores de pop-ups en móvil),
-  con `window.open(url, '_blank', 'noopener,noreferrer')` y, si devuelve `null`, `location.href = url`.
-- Feedback visual claro: estado de envío, confirmación y enlace de respaldo "Abrir WhatsApp".
+- `openWhatsApp(url)` (`lib/whatsapp/open.ts`) se llama dentro de la ventana de activación del gesto
+  del usuario (`submit`). Usa `window.open(url, '_blank')` y después `tab.opener = null`; no se pasa
+  `noopener` en `features`, porque entonces `open` devuelve siempre `null` y no se detectaría el
+  bloqueo. Si se bloquea, hace `location.href = url`. Solo admite `https://wa.me/`.
+- **Carga diferida del controlador**: el script inline del formulario (~1 KB) descarga
+  `FormularioWhatsApp.client.ts` (con Zod, ~24 KB gzip) cuando el formulario está a menos de 600 px
+  del viewport o recibe foco. El `submit` espera esa carga si aún no ha terminado.
+- Feedback accesible: errores por campo (`aria-invalid` + `aria-describedby`), foco en el primer
+  error, resumen y éxito en `role="status"`, y enlace de respaldo "Abrir WhatsApp". Tras el primer
+  envío, la validación se actualiza en vivo.
 - Sin backend ni almacenamiento de datos personales.
 
 ## 12. Metodología: TDD obligatorio
@@ -283,17 +324,21 @@ falle antes.
 
 ## 13. Registro de decisiones (ADR breve)
 
-| Fecha      | Decisión                          | Motivo                                                                                      |
-| ---------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
-| 2026-12-01 | Astro 7 + Node 26 LTS             | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`. |
-| 2026-12-01 | TypeScript 6, no 7                | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                               |
-| 2026-12-01 | Tailwind v4 CSS-first             | Tokens en `@theme`, sin archivo de configuración JS.                                        |
-| 2026-12-01 | E2E contra el build de producción | Mide el HTML/JS real que recibe el usuario.                                                 |
-| 2026-12-01 | Paleta Pino & Coral               | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                           |
-| 2026-12-01 | Sin frameworks de UI en cliente   | El JS mínimo se escribe con `<script>` de Astro en TS.                                      |
-| 2026-12-01 | Sanitizar sin truncar             | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.   |
-| 2026-12-01 | Imágenes de datos por clave       | Los datos se validan y testean en Node sin depender de `astro:assets`.                      |
-| 2026-12-01 | Imagen OG generada con sharp      | Provisional, coherente con la marca y regenerable con `npm run og:image`.                   |
+| Fecha      | Decisión                            | Motivo                                                                                         |
+| ---------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| 2026-12-01 | Astro 7 + Node 26 LTS               | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`.    |
+| 2026-12-01 | TypeScript 6, no 7                  | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                                  |
+| 2026-12-01 | Tailwind v4 CSS-first               | Tokens en `@theme`, sin archivo de configuración JS.                                           |
+| 2026-12-01 | E2E contra el build de producción   | Mide el HTML/JS real que recibe el usuario.                                                    |
+| 2026-12-01 | Paleta Pino & Coral                 | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                              |
+| 2026-12-01 | Sin frameworks de UI en cliente     | El JS mínimo se escribe con `<script>` de Astro en TS.                                         |
+| 2026-12-01 | Sanitizar sin truncar               | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.      |
+| 2026-12-01 | Imágenes de datos por clave         | Los datos se validan y testean en Node sin depender de `astro:assets`.                         |
+| 2026-12-01 | Imagen OG generada con sharp        | Provisional, coherente con la marca y regenerable con `npm run og:image`.                      |
+| 2026-12-01 | Menú móvil con Popover API          | Abre, cierra, Esc y light dismiss sin JS; un script mínimo sincroniza `aria-expanded`.         |
+| 2026-12-01 | Controlador del formulario diferido | Zod (~24 KB gzip) fuera del JS inicial; se precarga al acercarse al formulario.                |
+| 2026-12-01 | Fotos CC0 vía Openverse             | Licencia libre verificable y descarga permitida; Unsplash bloquea las descargas automatizadas. |
+| 2026-12-01 | Botón flotante de WhatsApp          | CTA persistente sin navbar sticky (menos JS y sin cambios de layout al hacer scroll).          |
 
 ## 14. Git
 
