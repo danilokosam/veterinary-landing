@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css';
+import AnimationLoader from '@/components/AnimationLoader.astro';
 import frauncesWoff2 from '@/assets/fonts/fraunces-latin-wght-normal.woff2?url';
 import { clinic } from '@/data/clinic';
 import { siteSeo } from '@/data/site';
@@ -78,5 +79,6 @@ const structuredData = [
   </head>
   <body>
     <slot />
+    <AnimationLoader />
   </body>
 </html>

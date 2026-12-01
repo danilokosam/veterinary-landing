@@ -1,0 +1,24 @@
+/// <reference types="gsap" />
+
+type Target = gsap.TweenTarget;
+type Vars = gsap.TweenVars;
+
+/** Subconjunto de la API de timeline que usamos (permite inyectar un GSAP falso en tests). */
+export interface TimelineLike {
+  from(targets: Target, vars: Vars, position?: gsap.Position): TimelineLike;
+  fromTo(targets: Target, fromVars: Vars, toVars: Vars, position?: gsap.Position): TimelineLike;
+}
+
+/** Subconjunto de GSAP que necesitan las animaciones de sección. */
+export interface GsapLike {
+  from(targets: Target, vars: Vars): unknown;
+  fromTo(targets: Target, fromVars: Vars, toVars: Vars): unknown;
+  timeline(vars?: gsap.TimelineVars): TimelineLike;
+}
+
+/** GSAP completo que necesita el registro (plugins, contextos y matchMedia). */
+export interface GsapFull extends GsapLike {
+  registerPlugin(...plugins: object[]): void;
+  context(fn: () => void, scope?: Element | Document): { revert(): void };
+  matchMedia(): { add(conditions: string, fn: () => void): unknown; revert(): void };
+}

@@ -25,7 +25,7 @@ Landing page comercial de una **clínica veterinaria** cuyo único objetivo de n
 | 1   | Base y documentación (Astro + Tailwind + TS + Vitest + Playwright, estructura, este archivo)   | ✅ Hecho     |
 | 2   | TDD core y datos: esquemas Zod, datos de la clínica, JSON-LD `VeterinaryCare`, módulo WhatsApp | ✅ Hecho     |
 | 3   | UI estática y responsive de todas las secciones, con imágenes y fuentes optimizadas            | ✅ Hecho     |
-| 4   | Animaciones GSAP + ScrollTrigger dentro del presupuesto de rendimiento                         | ⏳ Pendiente |
+| 4   | Animaciones GSAP + ScrollTrigger dentro del presupuesto de rendimiento                         | ✅ Hecho     |
 | 5   | E2E completos, accesibilidad, auditoría de rendimiento y cierre de este documento              | ⏳ Pendiente |
 
 Se trabaja **un milestone cada vez**; al cerrarlo se detiene el trabajo para que el responsable lo revise.
@@ -65,7 +65,7 @@ npm run check               # chequeo de tipos de .astro y .ts
 npm test                    # Vitest (una pasada)
 npm run test:watch          # Vitest en modo watch (bucle TDD)
 npm run test:coverage       # cobertura (umbrales en vitest.config.ts)
-npm run test:e2e            # Playwright: hace build + preview automáticamente
+npm run test:e2e            # Playwright: build + preview en el puerto 4322 (no choca con `npm run dev`)
 npm run test:e2e:ui         # Playwright en modo UI
 npm run test:all            # check + unit + e2e  ← debe pasar antes de cada commit
 npm run format              # Prettier
@@ -242,21 +242,32 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
    (`opacity: 0`, `visibility: hidden`, `autoAlpha`) esperando a JS. El contenido above the fold se
    ve en el HTML estático. Como mucho, se animan decoraciones del hero que no sean candidatas a LCP.
 2. **Sin FOUC ni CLS:** el estado inicial oculto se aplica **desde JS** (`gsap.from` / `fromTo`) y
-   solo cuando la sección está por debajo del fold. Si JS falla, el contenido queda visible.
-3. **Carga diferida:** GSAP se importa dinámicamente (`await import('gsap')`) tras `requestIdleCallback`
-   o el primer scroll, nunca en el bundle crítico. Solo se registra `ScrollTrigger`.
-4. **Ciclo de vida:** cada sección expone `init<Seccion>(root): () => void` en `src/lib/animations/`,
-   envuelto en `gsap.context()` y devolviendo `ctx.revert()` para la limpieza.
+   solo si el elemento está **por debajo del fold en el momento de iniciar** (`isBelowFold`). Lo que
+   el usuario ya ve (por ejemplo, si hizo scroll antes de que cargara GSAP) nunca parpadea. Si JS
+   falla, el contenido queda visible. Las entradas usan `clearProps`: al terminar, el DOM queda como
+   el HTML estático.
+3. **Carga diferida:** `src/components/AnimationLoader.astro` (en `BaseLayout`, ~0,4 KB) importa el
+   chunk `lib/animations/boot.ts` (GSAP + ScrollTrigger, ~45 KB gzip) tras `load` +
+   `requestIdleCallback`. Con `prefers-reduced-motion: reduce` **no se descarga** GSAP. Al montar,
+   `boot` marca `<html data-animations="ready">` (lo usan los E2E).
+4. **Arquitectura** (`src/lib/animations/`): `config.ts` (coreografía y media queries: **única
+   fuente** de duraciones, eases y distancias), `guards.ts` (`assertGpuSafe`: lanza si unas vars
+   animan algo distinto de transform/opacity), `viewport.ts` (`isBelowFold`, `parallaxRange`),
+   `sections.ts` (una función pura por bloque que recibe `gsap` inyectado y es testeable con un GSAP
+   falso), `register.ts` (`gsap.matchMedia()` + un `gsap.context()` por sección; devuelve
+   `mm.revert`) y `boot.ts` (enlaza el GSAP real).
 5. **Accesibilidad:** todo pasa por `gsap.matchMedia()` con
-   `(prefers-reduced-motion: no-preference)`. Con `reduce` no hay desplazamientos ni parallax; como
-   mucho, fundidos de opacidad de ≤ 200 ms o directamente el estado final.
-6. **Coreografía acordada:**
+   `(prefers-reduced-motion: no-preference)`. Con `reduce` no hay animaciones de ningún tipo.
+6. **Ganchos de marcado:** `[data-highlight]` / `[data-highlights]`, `[data-steps]` /
+   `[data-step-icon]` / `[data-step-line]` / `[data-step-number]`, `[data-decor][data-parallax-speed]`
+   y `[data-reveal]` (entrada genérica reutilizable en páginas futuras).
+7. **Coreografía acordada** (implementada en `sections.ts`):
    - Franja de destacados: `y: 24 → 0`, `opacity 0 → 1`, `stagger: 0.08`, `ScrollTrigger once: true`.
    - Pasos (4 columnas): números e iconos con `scale: 0.94 → 1` en secuencia y luego el texto.
    - Equipo/especialista: parallax `scrub: 0.5` **solo en las formas decorativas**; la foto, fija.
    - Testimonios y formulario: entrada suave con `once: true`; **nunca** `pointer-events: none` ni
      bloqueo de inputs durante la animación.
-7. `will-change` solo durante la animación (GSAP lo gestiona), nunca de forma global en CSS.
+8. `will-change` solo durante la animación (GSAP lo gestiona), nunca de forma global en CSS.
 
 ## 10. Presupuesto de rendimiento
 
@@ -272,8 +283,18 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 | Resto de imágenes                            | `loading="lazy"`, `decoding="async"`, `srcset` responsive, dimensiones explícitas     |
 | Lighthouse (móvil)                           | Performance ≥ 95 · Accessibility 100 · Best Practices 100 · SEO 100                   |
 
-El Milestone 5 añade comprobaciones automáticas (Playwright + PerformanceObserver para CLS/LCP y un
-script de tamaño de bundle en `scripts/`) que **rompen el build** si se supera el presupuesto.
+**Medición actual (Milestone 4, build de producción, gzip -9):**
+
+| Chunk                                                      | Cuándo se descarga                             | gzip       |
+| ---------------------------------------------------------- | ---------------------------------------------- | ---------- |
+| Scripts inline (menú, carrusel) + loaders + preload-helper | Carga inicial                                  | ~2,4 KB    |
+| `FormularioWhatsApp.client` (zod/mini)                     | Formulario a menos de 600 px o con foco        | ~6,7 KB    |
+| `boot` (GSAP + ScrollTrigger)                              | Navegador ocioso, solo sin movimiento reducido | ~44,8 KB   |
+| **Total**                                                  |                                                | **~54 KB** |
+
+El E2E de animaciones ya comprueba que el CLS sea < 0.02 con scroll completo. El Milestone 5 añade
+comprobaciones automáticas (LCP y un script de tamaño de bundle en `scripts/`) que **rompen el
+build** si se supera el presupuesto.
 
 ## 11. Flujo de conversión a WhatsApp
 
@@ -297,7 +318,7 @@ script de tamaño de bundle en `scripts/`) que **rompen el build** si se supera 
   `noopener` en `features`, porque entonces `open` devuelve siempre `null` y no se detectaría el
   bloqueo. Si se bloquea, hace `location.href = url`. Solo admite `https://wa.me/`.
 - **Carga diferida del controlador**: el script inline del formulario (~1 KB) descarga
-  `FormularioWhatsApp.client.ts` (con Zod, ~24 KB gzip) cuando el formulario está a menos de 600 px
+  `FormularioWhatsApp.client.ts` (con `zod/mini`, ~7 KB gzip) cuando el formulario está a menos de 600 px
   del viewport o recibe foco. El `submit` espera esa carga si aún no ha terminado.
 - Feedback accesible: errores por campo (`aria-invalid` + `aria-describedby`), foco en el primer
   error, resumen y éxito en `role="status"`, y enlace de respaldo "Abrir WhatsApp". Tras el primer
@@ -315,7 +336,9 @@ falle antes.
 3. **Refactor:** limpia el código con los tests en verde.
 
 - Vitest cubre `src/lib/**` y `src/data/**`. Umbral de cobertura: 90 % de líneas, funciones y
-  sentencias y 85 % de ramas (en `vitest.config.ts`). `lib/animations` se valida por E2E.
+  sentencias y 85 % de ramas (en `vitest.config.ts`). `lib/animations` se prueba con un GSAP falso
+  en happy-dom (`// @vitest-environment happy-dom`, helper `tests/unit/animations/fake-gsap.ts`),
+  salvo `boot.ts`, que se cubre en E2E con el GSAP real.
 - Playwright cubre: el flujo formulario → URL de WhatsApp (interceptando `window.open`), la
   navegación móvil, la ausencia de errores de consola, axe-core sin violaciones serias o críticas,
   la ausencia de scroll horizontal, `prefers-reduced-motion` y el presupuesto de CLS, LCP y JS.
@@ -324,21 +347,25 @@ falle antes.
 
 ## 13. Registro de decisiones (ADR breve)
 
-| Fecha      | Decisión                            | Motivo                                                                                         |
-| ---------- | ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 2026-12-01 | Astro 7 + Node 26 LTS               | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`.    |
-| 2026-12-01 | TypeScript 6, no 7                  | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                                  |
-| 2026-12-01 | Tailwind v4 CSS-first               | Tokens en `@theme`, sin archivo de configuración JS.                                           |
-| 2026-12-01 | E2E contra el build de producción   | Mide el HTML/JS real que recibe el usuario.                                                    |
-| 2026-12-01 | Paleta Pino & Coral                 | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                              |
-| 2026-12-01 | Sin frameworks de UI en cliente     | El JS mínimo se escribe con `<script>` de Astro en TS.                                         |
-| 2026-12-01 | Sanitizar sin truncar               | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.      |
-| 2026-12-01 | Imágenes de datos por clave         | Los datos se validan y testean en Node sin depender de `astro:assets`.                         |
-| 2026-12-01 | Imagen OG generada con sharp        | Provisional, coherente con la marca y regenerable con `npm run og:image`.                      |
-| 2026-12-01 | Menú móvil con Popover API          | Abre, cierra, Esc y light dismiss sin JS; un script mínimo sincroniza `aria-expanded`.         |
-| 2026-12-01 | Controlador del formulario diferido | Zod (~24 KB gzip) fuera del JS inicial; se precarga al acercarse al formulario.                |
-| 2026-12-01 | Fotos CC0 vía Openverse             | Licencia libre verificable y descarga permitida; Unsplash bloquea las descargas automatizadas. |
-| 2026-12-01 | Botón flotante de WhatsApp          | CTA persistente sin navbar sticky (menos JS y sin cambios de layout al hacer scroll).          |
+| Fecha      | Decisión                                       | Motivo                                                                                               |
+| ---------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | Astro 7 + Node 26 LTS                          | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`.          |
+| 2026-12-01 | TypeScript 6, no 7                             | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                                        |
+| 2026-12-01 | Tailwind v4 CSS-first                          | Tokens en `@theme`, sin archivo de configuración JS.                                                 |
+| 2026-12-01 | E2E contra el build de producción              | Mide el HTML/JS real que recibe el usuario.                                                          |
+| 2026-12-01 | E2E en el puerto 4322, sin reutilizar servidor | Con 4321 + `reuseExistingServer`, los tests corrían contra un `npm run dev` abierto.                 |
+| 2026-12-01 | `zod/mini` en el esquema del formulario        | Es el único esquema que llega al cliente: 24 KB → 6,7 KB gzip, para cumplir el presupuesto de 60 KB. |
+| 2026-12-01 | GSAP inyectado en las funciones de sección     | Permite testear la coreografía y la regla GPU-only con un GSAP falso en Vitest + happy-dom.          |
+| 2026-12-01 | Sin GSAP con movimiento reducido               | Además de `gsap.matchMedia`, el loader ni descarga el chunk: 0 KB para esos usuarios.                |
+| 2026-12-01 | Paleta Pino & Coral                            | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                                    |
+| 2026-12-01 | Sin frameworks de UI en cliente                | El JS mínimo se escribe con `<script>` de Astro en TS.                                               |
+| 2026-12-01 | Sanitizar sin truncar                          | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.            |
+| 2026-12-01 | Imágenes de datos por clave                    | Los datos se validan y testean en Node sin depender de `astro:assets`.                               |
+| 2026-12-01 | Imagen OG generada con sharp                   | Provisional, coherente con la marca y regenerable con `npm run og:image`.                            |
+| 2026-12-01 | Menú móvil con Popover API                     | Abre, cierra, Esc y light dismiss sin JS; un script mínimo sincroniza `aria-expanded`.               |
+| 2026-12-01 | Controlador del formulario diferido            | Zod (~24 KB gzip) fuera del JS inicial; se precarga al acercarse al formulario.                      |
+| 2026-12-01 | Fotos CC0 vía Openverse                        | Licencia libre verificable y descarga permitida; Unsplash bloquea las descargas automatizadas.       |
+| 2026-12-01 | Botón flotante de WhatsApp                     | CTA persistente sin navbar sticky (menos JS y sin cambios de layout al hacer scroll).                |
 
 ## 14. Git
 

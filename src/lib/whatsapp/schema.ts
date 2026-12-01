@@ -1,4 +1,5 @@
-import { z } from 'zod';
+// zod/mini: misma semántica que zod, pero tree-shakeable (~5 KB frente a ~24 KB en el cliente).
+import * as z from 'zod/mini';
 import { sanitizeText } from './sanitize';
 
 export const FIELD_LIMITS = {
@@ -39,9 +40,11 @@ const valuesOf = <T extends readonly [Option, ...Option[]]>(options: T) =>
 const text = (limits: { min: number; max: number }, tooShort: string, tooLong: string) =>
   z
     .string({ error: tooShort })
-    .overwrite(sanitizeText)
-    .min(limits.min, { error: tooShort })
-    .max(limits.max, { error: tooLong });
+    .check(
+      z.overwrite(sanitizeText),
+      z.minLength(limits.min, { error: tooShort }),
+      z.maxLength(limits.max, { error: tooLong }),
+    );
 
 export const ContactFormSchema = z.object({
   ownerName: text(

@@ -1,0 +1,21 @@
+<script>
+  /*
+   * Carga diferida de las animaciones (CLAUDE.md §9):
+   * - Con prefers-reduced-motion: reduce NO se descarga GSAP (0 KB).
+   * - Si no, se importa el chunk (GSAP + ScrollTrigger) cuando el navegador queda ocioso,
+   *   después del LCP, sin competir con el contenido above the fold.
+   */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduceMotion) {
+    const start = () => {
+      void import('@/lib/animations/boot').then(({ bootAnimations }) => bootAnimations());
+    };
+    const whenLoaded = () => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2500 });
+      else setTimeout(start, 1200);
+    };
+    if (document.readyState === 'complete') whenLoaded();
+    else window.addEventListener('load', whenLoaded, { once: true });
+  }
+</script>

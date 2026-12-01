@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+// Puerto propio (≠ 4321 de `npm run dev`) para no probar nunca contra el servidor de desarrollo.
+const PORT = 4322;
 const BASE_URL = `http://localhost:${PORT}`;
 
 /**
@@ -24,9 +25,10 @@ export default defineConfig({
     { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'npm run build && npm run preview',
+    command: `npm run build && npx astro preview --port ${PORT}`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    // Siempre build + preview frescos: un servidor ajeno en el puerto haría fallar el arranque.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 });

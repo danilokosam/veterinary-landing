@@ -10,7 +10,8 @@ export default getViteConfig({
     coverage: {
       provider: 'v8',
       include: ['src/lib/**/*.ts', 'src/data/**/*.ts'],
-      exclude: ['src/lib/animations/**'],
+      // boot.ts solo enlaza GSAP real con register.ts: se cubre en E2E.
+      exclude: ['src/lib/animations/boot.ts', 'src/lib/animations/types.ts'],
       reporter: ['text', 'html', 'lcov'],
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
     },
