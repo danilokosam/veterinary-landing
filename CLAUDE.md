@@ -32,27 +32,24 @@ Se trabaja **un milestone cada vez**; al cerrarlo se detiene el trabajo para que
 
 ## 3. Stack exacto
 
-| Capa       | Herramienta                            | Versión   | Notas                                                                                                                   |
-| ---------- | -------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Framework  | Astro                                  | `^6.4`    | `output: 'static'` (SSG). Sin integraciones de UI frameworks (React/Vue…).                                              |
-| Estilos    | Tailwind CSS                           | `^4.3`    | Vía `@tailwindcss/vite`. Configuración **CSS-first** en `src/styles/global.css` (`@theme`). No hay `tailwind.config.*`. |
-| Lenguaje   | TypeScript                             | `~6.0`    | `astro/tsconfigs/strictest` (incluye `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`…).              |
-| Validación | Zod                                    | `^4.6`    | Datos de contenido y formulario.                                                                                        |
-| Animación  | GSAP + ScrollTrigger                   | `^3.15`   | Carga diferida, ver §9.                                                                                                 |
-| Unit tests | Vitest + `@vitest/coverage-v8`         | `^5.1`    | Config con `getViteConfig` de Astro (comparte alias y plugins).                                                         |
-| E2E        | Playwright + `@axe-core/playwright`    | `^1.65`   | Contra el **build de producción**; proyectos desktop y móvil (Pixel 7).                                                 |
-| SEO        | `@astrojs/sitemap`, JSON-LD propio     | —         | Ver §8.                                                                                                                 |
-| Formato    | Prettier + plugins de Astro y Tailwind | `^3.10`   | Ordena las clases de Tailwind automáticamente.                                                                          |
-| Runtime    | Node.js                                | `>=22.12` | Ver advertencia abajo.                                                                                                  |
+| Capa       | Herramienta                            | Versión  | Notas                                                                                                                   |
+| ---------- | -------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Framework  | Astro                                  | `^7.4`   | `output: 'static'` (SSG). Sin integraciones de UI frameworks (React/Vue…).                                              |
+| Estilos    | Tailwind CSS                           | `^4.3`   | Vía `@tailwindcss/vite`. Configuración **CSS-first** en `src/styles/global.css` (`@theme`). No hay `tailwind.config.*`. |
+| Lenguaje   | TypeScript                             | `~6.0`   | `astro/tsconfigs/strictest` (incluye `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`…).              |
+| Validación | Zod                                    | `^4.6`   | Datos de contenido y formulario.                                                                                        |
+| Animación  | GSAP + ScrollTrigger                   | `^3.15`  | Carga diferida, ver §9.                                                                                                 |
+| Unit tests | Vitest + `@vitest/coverage-v8`         | `^5.1`   | Config con `getViteConfig` de Astro (comparte alias y plugins).                                                         |
+| E2E        | Playwright + `@axe-core/playwright`    | `^1.65`  | Contra el **build de producción**; proyectos desktop y móvil (Pixel 7).                                                 |
+| SEO        | `@astrojs/sitemap`, JSON-LD propio     | —        | Ver §8.                                                                                                                 |
+| Formato    | Prettier + plugins de Astro y Tailwind | `^3.10`  | Ordena las clases de Tailwind automáticamente.                                                                          |
+| Runtime    | Node.js                                | `26 LTS` | `.nvmrc` = `26.14.0` (`nvm use`). Mínimo de Astro 7: `>=22.23.4`.                                                       |
 
-**Vite** se fija con `overrides` en `package.json` a una única versión (la de Astro) para evitar tipos
+**Vite 8** se fija con `overrides` en `package.json` a una única versión (la de Astro) para evitar tipos
 duplicados entre Astro, Tailwind y Vitest. No eliminar el override sin comprobar `npm ls vite`.
 
-> ⚠️ **Deuda de seguridad abierta:** Astro 7 requiere Node `>=22.23.4` y la máquina de desarrollo
-> actual tiene Node 22.14, por eso se usa Astro 6. `npm audit` reporta avisos sobre Astro `<=7.4.6`,
-> `sharp` y `esbuild` que **solo se corrigen en Astro ≥ 7.4.7**. La mayoría afecta a SSR, a adaptadores
-> o al dev server en Windows, no a un sitio estático con contenido propio, pero **antes del primer
-> deploy a producción hay que actualizar Node y migrar a Astro 7**.
+> 🔒 **Seguridad:** `npm audit` debe dar **0 vulnerabilidades**. Se comprueba al actualizar
+> dependencias y antes de cada deploy. Astro se mantiene en la última versión menor de la v7.
 
 ## 4. Comandos
 
@@ -255,14 +252,14 @@ falle antes.
 
 ## 13. Registro de decisiones (ADR breve)
 
-| Fecha      | Decisión                          | Motivo                                                                             |
-| ---------- | --------------------------------- | ---------------------------------------------------------------------------------- |
-| 2026-12-01 | Astro 6 en lugar de 7             | Node local 22.14 < 22.23.4 requerido por Astro 7. Migrar antes de producción (§3). |
-| 2026-12-01 | TypeScript 6, no 7                | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                      |
-| 2026-12-01 | Tailwind v4 CSS-first             | Tokens en `@theme`, sin archivo de configuración JS.                               |
-| 2026-12-01 | E2E contra el build de producción | Mide el HTML/JS real que recibe el usuario.                                        |
-| 2026-12-01 | Paleta Pino & Coral               | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                  |
-| 2026-12-01 | Sin frameworks de UI en cliente   | El JS mínimo se escribe con `<script>` de Astro en TS.                             |
+| Fecha      | Decisión                          | Motivo                                                                                      |
+| ---------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
+| 2026-12-01 | Astro 7 + Node 26 LTS             | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`. |
+| 2026-12-01 | TypeScript 6, no 7                | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                               |
+| 2026-12-01 | Tailwind v4 CSS-first             | Tokens en `@theme`, sin archivo de configuración JS.                                        |
+| 2026-12-01 | E2E contra el build de producción | Mide el HTML/JS real que recibe el usuario.                                                 |
+| 2026-12-01 | Paleta Pino & Coral               | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                           |
+| 2026-12-01 | Sin frameworks de UI en cliente   | El JS mínimo se escribe con `<script>` de Astro en TS.                                      |
 
 ## 14. Git
 

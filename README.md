@@ -23,4 +23,4 @@ npm run test:e2e    # tests E2E (Playwright, contra el build de producción)
 npm run test:all    # check de tipos + unit + e2e
 ```
 
-Requiere Node.js `>=22.12` (ver la nota sobre Astro 7 en `CLAUDE.md` §3).
+Requiere Node.js 26 LTS (`nvm use` lee `.nvmrc`). Mínimo soportado: `>=22.23.4`.
