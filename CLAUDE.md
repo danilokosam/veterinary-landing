@@ -74,6 +74,7 @@ npm run test:e2e:ui         # Playwright en modo UI
 npm run test:all            # check + unit + e2e  ← debe pasar antes de cada commit
 npm run format              # Prettier
 npm run og:image            # regenera public/og-image.png (1200×630) con sharp
+npm run icons               # regenera favicon PNG, apple-touch-icon, iconos 192/512 y site.webmanifest
 ```
 
 ## 5. Estructura de carpetas
@@ -108,6 +109,7 @@ npm run og:image            # regenera public/og-image.png (1200×630) con sharp
 │   ├── unit/                  # Vitest — *.test.ts (happy-dom donde hace falta DOM)
 │   └── e2e/                   # Playwright — *.spec.ts
 ├── scripts/                   # check-budget.ts, lighthouse.ts, subset-fonts.ts, generate-og-image.mjs
+├── docs/                      # capturas de la landing para el README
 └── reports/                   # informes de Lighthouse (ignorado por git)
 ```
 
@@ -215,7 +217,9 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 - `sections/`: `Navbar` (menú móvil con **Popover API** nativa), `Hero`, `FranjaDestacados`
   (scroll-snap en móvil, 4 columnas en desktop), `PasosAtencion`, `EquipoVeterinario`,
   `Testimonios` (carrusel con scroll-snap y puntos), `FormularioWhatsApp` (+ `.client.ts`), `Footer`
-  y `WhatsAppFlotante`.
+  `WhatsAppFlotante` y `VolverArriba` (botón flotante centrado encima del de WhatsApp; visible
+  cuando el hero sale de pantalla, con `IntersectionObserver`; transición de 0,3 s solo con
+  opacity/transform).
 - Hooks de test y animación estables: `data-hero-image`, `data-highlight`, `data-step`,
   `data-step-number`, `data-step-icon`, `data-decor`, `data-slide`, `data-dot`, `data-field-error`.
 
@@ -243,9 +247,17 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
   ningún dato puede cerrar el `<script>`. Nunca `JSON.stringify` directo en `set:html`.
 - `BaseLayout` genera todo lo anterior. Cada página nueva solo pasa `title`/`description` (y, si
   aplica, `jsonLd` extra); nunca escribe metaetiquetas a mano.
-- Imagen OG provisional: `public/og-image.png`, generada con `npm run og:image`.
+- Imagen OG provisional: `public/og-image.png`, generada con `npm run og:image`. Se declaran
+  `og:image`, `og:image:secure_url`, `og:image:type` y las dimensiones, que son los requisitos de
+  WhatsApp y Facebook.
+- **URL del sitio** (`src/lib/seo/site-url.ts`, usada en `astro.config.mjs`): `PUBLIC_SITE_URL` →
+  variables del hosting (Vercel `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`, Netlify `URL`,
+  Cloudflare `CF_PAGES_URL`) → dominio de ejemplo. Siempre en https. Antes estaba fija al dominio
+  de ejemplo y por eso las previsualizaciones salían sin imagen.
+- **Iconos PNG** (`npm run icons`): `favicon-32x32.png`, `apple-touch-icon-180x180.png`, iconos
+  192/512 (y maskable) y `site.webmanifest`. WhatsApp, Facebook, iOS y Android ignoran el SVG.
 - Un único `<h1>` por página; jerarquía de encabezados sin saltos.
-- `sitemap-index.xml` (automático) y `robots.txt`.
+- `sitemap-index.xml` (automático) y `robots.txt` generado por `src/pages/robots.txt.ts` con la URL real.
 - Imágenes con `alt` descriptivo y en español.
 
 ## 9. Animaciones GSAP: reglas estrictas
@@ -469,6 +481,8 @@ falle antes.
 | 2026-12-01 | Scripts en TypeScript ejecutados por Node      | Node ≥ 22.18 elimina tipos de forma nativa: sin compilar ni `tsx`, y se testean con Vitest.                           |
 | 2026-12-01 | Coreografía "landing cuidada"                  | Petición del cliente: ≤ 0,7 s, power2/3.out, sin rebotes ni bucles; el marquee pasa a ir ligado al scroll (opción A). |
 | 2026-12-01 | Hovers en CSS y micro-animaciones con WAAPI    | Sin coste de JS ni dependencia de que GSAP haya cargado; siguen respetando el movimiento reducido.                    |
+| 2026-12-01 | URL del sitio desde el entorno del hosting     | Con el dominio de ejemplo fijo, og:image no existía y WhatsApp o Facebook no mostraban la imagen.                     |
+| 2026-12-01 | Volver arriba flotante sobre WhatsApp          | Petición del cliente: patrón clásico, siempre a mano, oculto mientras se ve el hero.                                  |
 | 2026-12-01 | Carruseles con `tabindex="0"` y nombre         | WCAG 2.1.1: las regiones con scroll deben ser alcanzables y desplazables con teclado (axe).                           |
 
 ## 14. Git
@@ -485,9 +499,11 @@ falle antes.
       **número de WhatsApp**, dirección, coordenadas, horarios, redes y reseñas verificables.
 - [ ] Fotos reales de la clínica y del equipo en `src/assets/images/` (mismas claves), y
       `CREDITS.md` actualizado. La de la especialista (340 px) es la que más urge sustituir.
-- [ ] Dominio definitivo: `PUBLIC_SITE_URL` (canonical, OG, sitemap, JSON-LD) y la línea `Sitemap:`
-      de `public/robots.txt`.
-- [ ] `npm run og:image` con el nombre real (o una imagen OG con fotografía).
+- [ ] Dominio definitivo: `PUBLIC_SITE_URL` en el hosting (canonical, imagen OG, sitemap, robots y
+      JSON-LD). En Vercel, Netlify o Cloudflare se detecta solo si no hay dominio propio.
+- [ ] Tras publicar, refrescar la vista previa en el depurador de Facebook (WhatsApp usa la misma caché).
+- [ ] `npm run og:image` y `npm run icons` con el nombre real (o una imagen OG con fotografía).
+- [ ] Regenerar las capturas de `docs/` con los datos reales.
 - [ ] Si los nuevos textos usan glifos fuera del subconjunto, el test de fuentes lo indica: añadirlos
       a `SUBSET_CHARS` y ejecutar `npm run fonts:subset`.
 - [ ] `npm run test:all` y `npm run audit` en verde.

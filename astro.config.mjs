@@ -2,8 +2,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { resolveSiteUrl } from './src/lib/seo/site-url.ts';
 
-const site = process.env.PUBLIC_SITE_URL ?? 'https://www.tu-veterinaria.com';
+// PUBLIC_SITE_URL o, si no existe, el dominio que inyecta el hosting (Vercel/Netlify/Cloudflare).
+const site = resolveSiteUrl(process.env);
 
 // https://docs.astro.build/en/reference/configuration-reference/
 export default defineConfig({

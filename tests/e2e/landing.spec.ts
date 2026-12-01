@@ -241,6 +241,35 @@ test.describe('formulario de cita por WhatsApp', () => {
   });
 });
 
+test.describe('botón volver arriba', () => {
+  test('aparece sobre el de WhatsApp al dejar atrás el hero y lleva al inicio', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const toTop = page.getByRole('link', { name: 'Volver arriba', includeHidden: true });
+    await expect(toTop).toHaveCount(1); // ya no está duplicado en el footer
+    await expect(toTop).toBeHidden();
+
+    await page.locator('#como-funciona').scrollIntoViewIfNeeded();
+    await expect(toTop).toBeVisible();
+
+    // Encima del botón de WhatsApp y alineado con él.
+    const top = await toTop.boundingBox();
+    const wa = await page.getByRole('link', { name: 'Escríbenos por WhatsApp' }).boundingBox();
+    expect(top && wa && top.y + top.height <= wa.y).toBe(true);
+    expect(top && wa && Math.abs(top.x + top.width / 2 - (wa.x + wa.width / 2))).toBeLessThan(2);
+
+    await toTop.click();
+    await expect(page.locator('#inicio h1')).toBeInViewport();
+    await expect(toTop).toBeHidden();
+  });
+
+  test('el footer ya no tiene el enlace "Volver arriba"', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#contacto').getByText('Volver arriba')).toHaveCount(0);
+  });
+});
+
 test.describe('testimonios', () => {
   test('los indicadores permiten cambiar de opinión', async ({ page }) => {
     await page.goto('/#opiniones');

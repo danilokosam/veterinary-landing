@@ -51,6 +51,9 @@ const structuredData = [
     <!-- Fuente del titular del hero (candidato a LCP): se precarga para evitar el swap visible. -->
     <link rel="preload" href={frauncesWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
 
@@ -62,6 +65,8 @@ const structuredData = [
     <meta property="og:description" content={meta.openGraph.description} />
     <meta property="og:url" content={meta.openGraph.url} />
     <meta property="og:image" content={meta.openGraph.image.url} />
+    <meta property="og:image:secure_url" content={meta.openGraph.image.secureUrl} />
+    <meta property="og:image:type" content={meta.openGraph.image.type} />
     <meta property="og:image:alt" content={meta.openGraph.image.alt} />
     <meta property="og:image:width" content={String(meta.openGraph.image.width)} />
     <meta property="og:image:height" content={String(meta.openGraph.image.height)} />

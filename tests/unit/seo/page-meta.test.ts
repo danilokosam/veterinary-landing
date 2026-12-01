@@ -30,6 +30,8 @@ describe('buildPageMeta', () => {
       locale: 'es_ES',
       image: {
         url: 'https://www.ejemplo-vet.com/og-image.png',
+        secureUrl: 'https://www.ejemplo-vet.com/og-image.png',
+        type: 'image/png',
         alt: base.image.alt,
         width: 1200,
         height: 630,
@@ -55,5 +57,12 @@ describe('buildPageMeta', () => {
 
   it('exige un path que empiece por "/"', () => {
     expect(() => buildPageMeta({ ...base, path: 'blog' })).toThrow(/path/);
+  });
+
+  it('deduce el tipo MIME de la imagen OG (WhatsApp/Facebook lo usan para previsualizar)', () => {
+    const jpg = buildPageMeta({ ...base, image: { ...base.image, src: '/og.jpg' } });
+    expect(jpg.openGraph.image.type).toBe('image/jpeg');
+    const webp = buildPageMeta({ ...base, image: { ...base.image, src: '/og.webp' } });
+    expect(webp.openGraph.image.type).toBe('image/webp');
   });
 });

@@ -1,0 +1,35 @@
+---
+import Icon from '@/components/ui/Icon.astro';
+---
+
+<!--
+  Botón flotante clásico de "volver arriba", centrado encima del de WhatsApp.
+  Oculto (visibility + opacity + translate) mientras el hero está a la vista; aparece al dejarlo
+  atrás. Transición de 0,3 s solo con opacity/transform; sin transición con movimiento reducido.
+  Posición: WhatsApp mide 56 px a 16/24 px del borde → centro a 44/52 px; este (48 px) a 20/28 px.
+-->
+<a
+  href="#inicio"
+  aria-label="Volver arriba"
+  data-back-to-top
+  data-visible="false"
+  class="fixed right-5 bottom-21 z-40 grid size-12 place-items-center rounded-full bg-pine-900 text-cream-50 shadow-[0_10px_30px_-8px_rgb(11_31_28/0.55)] ring-1 ring-pine-700 transition-[opacity,transform,visibility,background-color] duration-300 ease-power2-out hover:bg-pine-800 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none data-[visible=false]:invisible data-[visible=false]:translate-y-2 data-[visible=false]:opacity-0 sm:right-7 sm:bottom-23"
+>
+  <Icon name="arrow-up" size={22} />
+</a>
+
+<script>
+  const button = document.querySelector<HTMLElement>('[data-back-to-top]');
+  const hero = document.getElementById('inicio');
+
+  if (button) {
+    if (hero && 'IntersectionObserver' in window) {
+      // Visible solo cuando el hero ha salido de la pantalla (sin escuchar el evento scroll).
+      new IntersectionObserver(([entry]) => {
+        button.dataset['visible'] = String(!entry?.isIntersecting);
+      }).observe(hero);
+    } else {
+      button.dataset['visible'] = 'true';
+    }
+  }
+</script>

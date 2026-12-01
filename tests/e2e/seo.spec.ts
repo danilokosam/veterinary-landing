@@ -31,4 +31,44 @@ test.describe('SEO local', () => {
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('image/png');
   });
+
+  test('la imagen OG declara tipo, URL segura y dimensiones (requisitos de WhatsApp y Facebook)', async ({
+    page,
+  }) => {
+    const attr = (selector: string) => page.locator(selector).getAttribute('content');
+    const image = await attr('meta[property="og:image"]');
+    expect(image?.startsWith('https://')).toBe(true);
+    expect(await attr('meta[property="og:image:secure_url"]')).toBe(image);
+    expect(await attr('meta[property="og:image:type"]')).toBe('image/png');
+    expect(await attr('meta[property="og:image:width"]')).toBe('1200');
+    expect(await attr('meta[property="og:image:height"]')).toBe('630');
+  });
+
+  test('iconos PNG y manifest para apps y redes (el SVG no lo usan WhatsApp ni Facebook)', async ({
+    page,
+    request,
+  }) => {
+    const icons = [
+      ['link[rel="icon"][sizes="32x32"]', 32],
+      ['link[rel="apple-touch-icon"]', 180],
+    ] as const;
+    for (const [selector, size] of icons) {
+      const href = await page.locator(selector).getAttribute('href');
+      const response = await request.get(href ?? '');
+      expect(response.status(), selector).toBe(200);
+      expect(response.headers()['content-type']).toContain('image/png');
+      expect(href).toContain(String(size));
+    }
+
+    const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
+    const manifest = (await (await request.get(manifestHref ?? '')).json()) as {
+      name: string;
+      icons: { src: string; sizes: string }[];
+    };
+    expect(manifest.name).toBeTruthy();
+    expect(manifest.icons.map((i) => i.sizes)).toEqual(
+      expect.arrayContaining(['192x192', '512x512']),
+    );
+    for (const icon of manifest.icons) expect((await request.get(icon.src)).status()).toBe(200);
+  });
 });

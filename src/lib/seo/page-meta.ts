@@ -16,6 +16,17 @@ export const PageMetaInputSchema = z.object({
   }),
 });
 
+const MIME_BY_EXTENSION: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  avif: 'image/avif',
+};
+
+const mimeOf = (src: string) =>
+  MIME_BY_EXTENSION[src.split('.').pop()?.toLowerCase() ?? ''] ?? 'image/png';
+
 export type PageMetaInput = z.input<typeof PageMetaInputSchema>;
 
 export interface PageMeta {
@@ -29,7 +40,14 @@ export interface PageMeta {
     url: string;
     siteName: string;
     locale: string;
-    image: { url: string; alt: string; width: number; height: number };
+    image: {
+      url: string;
+      secureUrl: string;
+      type: string;
+      alt: string;
+      width: number;
+      height: number;
+    };
   };
   twitter: {
     card: 'summary_large_image';
@@ -61,7 +79,14 @@ export function buildPageMeta(input: PageMetaInput): PageMeta {
       url: canonical,
       siteName,
       locale,
-      image: { url: imageUrl, alt: image.alt, width: image.width, height: image.height },
+      image: {
+        url: imageUrl,
+        secureUrl: imageUrl,
+        type: mimeOf(image.src),
+        alt: image.alt,
+        width: image.width,
+        height: image.height,
+      },
     },
     twitter: {
       card: 'summary_large_image',
