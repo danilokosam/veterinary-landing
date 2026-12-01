@@ -24,7 +24,11 @@ interface Props {
 const { shapes, class: className } = Astro.props;
 ---
 
-<div aria-hidden="true" class:list={['pointer-events-none absolute inset-0', className]}>
+<div
+  aria-hidden="true"
+  data-decor-layer
+  class:list={['pointer-events-none absolute inset-0', className]}
+>
   {shapes.map((s) => (
     <span
       data-decor

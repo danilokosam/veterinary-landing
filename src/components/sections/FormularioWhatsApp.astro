@@ -12,7 +12,7 @@ const titleId = 'cita-titulo';
 const control =
   'block w-full rounded-xl border-0 bg-cream-50 px-4 py-3 text-ink ring-1 ring-cream-200 ring-inset transition-shadow placeholder:text-muted/70 focus:ring-2 focus:ring-pine-600 focus:outline-none aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-coral-600';
 const label = 'mb-2 block text-sm font-semibold text-ink';
-const error = 'mt-1.5 text-sm font-medium text-coral-700 empty:hidden';
+const error = 'mt-1.5 text-sm font-medium text-coral-700 empty:hidden motion-safe:animate-rise-in';
 ---
 
 <section id="cita" class="section-deferred bg-cream-50 py-20 sm:py-24">
@@ -26,7 +26,7 @@ const error = 'mt-1.5 text-sm font-medium text-coral-700 empty:hidden';
       />
       <ul class="mt-8 space-y-3">
         {form.benefits.map((benefit) => (
-          <li class="flex items-start gap-3 text-ink">
+          <li class="flex items-start gap-3 text-ink" data-benefit>
             <Icon name="check" size={22} class="shrink-0 text-pine-700" />
             {benefit}
           </li>
@@ -186,11 +186,15 @@ const error = 'mt-1.5 text-sm font-medium text-coral-700 empty:hidden';
           <p
             hidden
             data-form-error-summary
-            class="rounded-xl bg-coral-500/10 px-4 py-3 text-sm font-medium text-coral-700"
+            class="rounded-xl bg-coral-500/10 px-4 py-3 text-sm font-medium text-coral-700 motion-safe:animate-rise-in"
           >
             {form.errorSummary}
           </p>
-          <div hidden data-form-success class="rounded-xl bg-pine-100 p-5 text-pine-900">
+          <div
+            hidden
+            data-form-success
+            class="rounded-xl bg-pine-100 p-5 text-pine-900 motion-safe:animate-fade-up"
+          >
             <p class="flex items-center gap-2 font-display text-lg font-semibold">
               <Icon name="check" size={22} class="text-pine-700" />
               {form.successTitle}

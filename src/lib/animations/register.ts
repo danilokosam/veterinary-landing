@@ -1,14 +1,19 @@
 import { MEDIA } from './config';
 import { runNow, type Scheduler } from './scheduler';
 import {
+  animateFooter,
+  animateFormEntrance,
   animateHeadings,
+  animateHeroPointer,
   animateHeroScroll,
   animateHighlights,
   animateMarquee,
   animateReveals,
   animateScrollProgress,
+  animateStars,
   animateSteps,
   animateStepsProgress,
+  animateTeamEntrance,
   animateTeamParallax,
 } from './sections';
 import type { GsapFull, GsapLike } from './types';
@@ -19,6 +24,10 @@ const SECTIONS: [selector: string, animate: SectionAnimation][] = [
   ['#servicios', animateHighlights],
   ['#como-funciona', animateSteps],
   ['#equipo', animateTeamParallax],
+  ['#equipo', animateTeamEntrance],
+  ['#opiniones', animateStars],
+  ['#cita', animateFormEntrance],
+  ['#contacto', animateFooter],
   ['[data-scroll-progress]', animateScrollProgress],
   ['[data-marquee]', animateMarquee],
 ];
@@ -81,6 +90,11 @@ export function registerAnimations(
   mm.add(MEDIA.motionOKDesktop, () => {
     const steps = root.querySelector<HTMLElement>('#como-funciona');
     if (steps) gsap.context(() => animateStepsProgress(gsap, steps), steps);
+  });
+
+  mm.add(MEDIA.motionOKPointer, () => {
+    const hero = root.querySelector<HTMLElement>('#inicio');
+    return hero ? animateHeroPointer(gsap, hero) : undefined;
   });
 
   return () => mm.revert();

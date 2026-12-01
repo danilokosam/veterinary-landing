@@ -30,11 +30,11 @@ import { highlights } from '@/data/highlights';
                 alt={item.imageAlt}
                 sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 78vw"
                 widths={[300, 450, 600, 800]}
-                class="size-full object-cover transition-transform duration-500 ease-out-soft motion-safe:group-hover:scale-105"
+                class="size-full object-cover transition-transform duration-[400ms] ease-power2-out motion-safe:group-hover:scale-[1.04]"
               />
             </div>
             <div class="absolute inset-0 bg-gradient-to-t from-pine-950/95 via-pine-950/30 to-transparent" />
-            <div class="absolute inset-x-0 bottom-0 p-5">
+            <div class="absolute inset-x-0 bottom-0 p-5 transition-transform duration-[400ms] ease-power2-out motion-safe:group-hover:-translate-y-1">
               <h3 class="font-display text-xl font-semibold text-cream-50">{item.title}</h3>
               <p class="mt-1.5 text-sm text-pine-100">{item.description}</p>
             </div>

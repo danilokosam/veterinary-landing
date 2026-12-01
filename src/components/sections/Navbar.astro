@@ -22,7 +22,10 @@ import { navigation, primaryCta } from '@/data/navigation';
       <ul class="flex items-center gap-8 text-[0.95rem] font-medium text-pine-100">
         {navigation.map((item) => (
           <li>
-            <a href={item.href} class="transition-colors hover:text-coral-400">
+            <a
+              href={item.href}
+              class="relative transition-colors hover:text-coral-400 after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-coral-400 after:transition-transform after:duration-300 after:ease-power3-out motion-safe:hover:after:scale-x-100"
+            >
               {item.label}
             </a>
           </li>
@@ -91,9 +94,29 @@ import { navigation, primaryCta } from '@/data/navigation';
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
 
   if (menu && toggle) {
+    const links = [...menu.querySelectorAll<HTMLAnchorElement>('[data-menu-link]')];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     menu.addEventListener('toggle', (event) => {
       const open = (event as ToggleEvent).newState === 'open';
       toggle.setAttribute('aria-expanded', String(open));
+      // Entrada escalonada de los enlaces (WAAPI, solo transform/opacity, 0,35 s, power3.out).
+      if (open && !reduceMotion.matches) {
+        links.forEach((link, index) =>
+          link.animate(
+            [
+              { opacity: 0, transform: 'translateY(12px)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            {
+              duration: 350,
+              delay: index * 40,
+              easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)',
+              fill: 'backwards',
+            },
+          ),
+        );
+      }
     });
     menu.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach((link) => {
       link.addEventListener('click', () => menu.hidePopover());

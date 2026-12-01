@@ -38,6 +38,11 @@ test.describe('prefers-reduced-motion: reduce', () => {
       '[data-decor]',
       '[data-word]',
       '[data-marquee-track]',
+      '[data-team-item]',
+      '[data-team-photo-frame]',
+      '[data-star]',
+      '[data-benefit]',
+      '[data-footer-col]',
     ]) {
       for (const el of await page.locator(selector).all()) {
         await expect(el).toHaveCSS('opacity', '1');
@@ -115,7 +120,17 @@ test.describe('con animaciones', () => {
     await waitForAnimations(page);
     await scrollThrough(page);
 
-    for (const selector of ['[data-highlight]', '[data-step] h3', '[data-reveal]', '[data-word]']) {
+    for (const selector of [
+      '[data-highlight]',
+      '[data-step] h3',
+      '[data-reveal]',
+      '[data-word]',
+      '[data-team-item]',
+      '[data-team-photo-frame]',
+      '[data-star]',
+      '[data-benefit]',
+      '[data-footer-col]',
+    ]) {
       for (const el of await page.locator(selector).all()) {
         await expect(el).toHaveCSS('opacity', '1', { timeout: 5_000 });
         await expect(el).toHaveCSS('transform', 'none', { timeout: 5_000 });
@@ -221,14 +236,46 @@ test.describe('efectos de scroll de gran marca', () => {
     }
   });
 
-  test('el marquee se mueve mientras está en pantalla', async ({ page }) => {
+  test('marquee (opción A): quieto sin scroll, se desplaza solo al hacer scroll', async ({
+    page,
+  }) => {
     await page.goto('/');
     await waitForAnimations(page);
     await page.locator('[data-marquee]').scrollIntoViewIfNeeded();
-    const first = await matrixOf(page, '[data-marquee-track]');
+    await page.waitForTimeout(800); // deja asentar el scrub
+    const still = await matrixOf(page, '[data-marquee-track]');
+    await page.waitForTimeout(1_000);
+    expect(await matrixOf(page, '[data-marquee-track]')).toBe(still);
+
+    await page.mouse.wheel(0, 300);
     await expect
       .poll(() => matrixOf(page, '[data-marquee-track]'), { timeout: 3_000 })
-      .not.toBe(first);
+      .not.toBe(still);
+  });
+
+  test('no hay animaciones infinitas en la página', async ({ page }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    await page.waitForTimeout(1_500);
+    const infinite = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations === Number.POSITIVE_INFINITY)
+        .map((a) => (a.effect as KeyframeEffect | null)?.target?.outerHTML.slice(0, 80)),
+    );
+    expect(infinite).toEqual([]);
+  });
+
+  test('desktop: la decoración del hero sigue al cursor', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'solo con puntero fino');
+    await page.goto('/');
+    await waitForAnimations(page);
+    const box = await page.locator('#inicio').boundingBox();
+    if (!box) throw new Error('hero sin caja');
+    await page.mouse.move(box.x + box.width * 0.95, box.y + box.height * 0.9, { steps: 5 });
+    await expect
+      .poll(() => matrixOf(page, '#inicio [data-decor-layer]'), { timeout: 3_000 })
+      .not.toBe('none');
   });
 
   test('desktop: la línea de progreso recorre los pasos con el scroll', async ({

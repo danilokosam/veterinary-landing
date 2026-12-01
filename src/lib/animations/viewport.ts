@@ -7,16 +7,24 @@ export function isBelowFold(el: Element, viewportHeight: number = window.innerHe
   return el.getBoundingClientRect().top >= viewportHeight;
 }
 
-/**
- * Velocidad del marquee según la velocidad del scroll (px/s): 1× en reposo, hasta 4×.
- * Siempre positiva: la banda nunca invierte el sentido.
- */
-export function velocityToTimeScale(velocity: number): number {
-  return 1 + Math.min(Math.abs(velocity) / 400, 3);
-}
-
 /** Desplazamiento vertical simétrico para el parallax, proporcional a la velocidad. */
 export function parallaxRange(speed: number, amplitude: number): { from: number; to: number } {
   const half = (speed * amplitude) / 2;
   return { from: half, to: -half };
+}
+
+/**
+ * Desplazamiento (±max px) de la decoración según la posición del cursor respecto al centro
+ * del área: -max en la esquina superior izquierda y +max en la inferior derecha.
+ */
+export function pointerOffset(
+  clientX: number,
+  clientY: number,
+  rect: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>,
+  max: number,
+): { x: number; y: number } {
+  const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+  const nx = clamp(((clientX - rect.left) / rect.width) * 2 - 1);
+  const ny = clamp(((clientY - rect.top) / rect.height) * 2 - 1);
+  return { x: nx * max + 0, y: ny * max + 0 };
 }

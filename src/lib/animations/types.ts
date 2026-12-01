@@ -17,8 +17,13 @@ export interface GsapLike {
   timeline(vars?: gsap.TimelineVars): TimelineLike;
 }
 
+/** GSAP con quickTo, para efectos que siguen al cursor. */
+export interface GsapPointer {
+  quickTo(target: Element, property: string, vars?: gsap.TweenVars): (value: number) => void;
+}
+
 /** GSAP completo que necesita el registro (plugins, contextos y matchMedia). */
-export interface GsapFull extends GsapLike {
+export interface GsapFull extends GsapLike, GsapPointer {
   registerPlugin(...plugins: object[]): void;
   context(fn: () => void, scope?: Element | Document): { revert(): void };
   matchMedia(): {

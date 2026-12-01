@@ -73,7 +73,9 @@ const initials = (name: string) =>
                 aria-label={`Valoración: ${t.rating} de 5`}
               >
                 {Array.from({ length: t.rating }, () => (
-                  <Icon name="star" size={18} class="fill-current" />
+                  <span data-star>
+                    <Icon name="star" size={18} class="fill-current" />
+                  </span>
                 ))}
               </div>
               <figcaption class="mt-3 text-pine-200">
@@ -92,7 +94,7 @@ const initials = (name: string) =>
             aria-controls={`opinion-${t.id}`}
             aria-current={index === 0 ? 'true' : undefined}
             data-dot={index}
-            class="size-3 rounded-full bg-pine-700 transition-colors hover:bg-pine-600 aria-[current=true]:bg-coral-400"
+            class="size-3 rounded-full bg-pine-700 transition-[transform,background-color] duration-[250ms] ease-power2-out hover:bg-pine-600 aria-[current=true]:scale-125 aria-[current=true]:bg-coral-400"
           />
         ))}
       </div>
@@ -108,7 +110,19 @@ const initials = (name: string) =>
     const slides = [...track.querySelectorAll<HTMLElement>('[data-slide]')];
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    let current = 0;
     const setActive = (index: number) => {
+      // La cita entrante aparece con fundido + 8 px (0,4 s, power3.out). Nunca en la carga.
+      if (index !== current && !reduceMotion) {
+        slides[index]?.querySelector('figure')?.animate(
+          [
+            { opacity: 0, transform: 'translateY(8px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 400, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)' },
+        );
+      }
+      current = index;
       dots.forEach((dot, i) => {
         if (i === index) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');

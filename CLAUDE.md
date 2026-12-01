@@ -251,6 +251,14 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 ## 9. Animaciones GSAP: reglas estrictas
 
 **Solo se animan `transform` (`x`, `y`, `scale`, `rotation`) y `opacity`.**
+
+**Estilo "landing cuidada" (Awwwards / Lapa Ninja), aprobado por el cliente:** ninguna animación
+dura más de **0,7 s**; solo eases suaves (`power2.out` / `power3.out`, y `none` en los efectos con
+`scrub`); **nada de rebotes** (`back`, `elastic`, `bounce`); entradas con **`once: true`**; y
+**ninguna animación infinita**. Los hovers van en CSS (`motion-safe:` y la variante `hover:` de
+Tailwind v4, que ya exige `(hover: hover)`), con los tokens `ease-power2-out` / `ease-power3-out`.
+Lo verifican los tests: `config.test.ts` recorre todos los presets y un E2E falla si hay
+animaciones infinitas en la página.
 🚫 Prohibido animar `width`, `height`, `top`, `left`, `right`, `bottom`, `margin`, `padding`,
 `box-shadow` o `filter` (generan layout o paint).
 
@@ -279,26 +287,25 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
    `[data-reveal]` (entrada genérica reutilizable en páginas futuras), `[data-split]` / `[data-word]`
    (titulares; los genera `SectionHeading`), `[data-hero-text]`, `[data-highlight-media]`,
    `[data-steps-progress]`, `[data-marquee]` / `[data-marquee-track]` y `[data-scroll-progress]`.
-7. **Coreografía acordada** (implementada en `sections.ts`):
-   - Franja de destacados: `y: 24 → 0`, `opacity 0 → 1`, `stagger: 0.08`, `ScrollTrigger once: true`,
-     y la foto de cada tarjeta hace zoom-out (`scale 1.15 → 1`) en un wrapper `[data-highlight-media]`.
-     Ese wrapper existe para no chocar con la transición CSS del hover, que está en el `<img>`.
-   - Pasos (4 columnas): números e iconos con `scale: 0.94 → 1` en secuencia y luego el texto.
-     En escritorio (`MEDIA.motionOKDesktop`), una línea coral recorre los 4 pasos con `scrub`.
-   - Equipo/especialista: parallax `scrub: 0.5` **solo en las formas decorativas**; la foto, fija.
-   - Testimonios y formulario: entrada suave con `once: true`; **nunca** `pointer-events: none` ni
-     bloqueo de inputs durante la animación.
-   - **Efectos de scroll "de gran marca"** (añadidos a petición del cliente):
-     - Barra de progreso de lectura fija arriba (`ScrollProgress.astro`, `scaleX` con `scrub`).
-     - Titulares revelados palabra a palabra desde una máscara (`yPercent: 110 → 0`, `stagger 0.05`).
-       El `<h2>` lleva `aria-label` con el título completo y las palabras van `aria-hidden`.
-     - Salida del hero con `scrub`: la foto hace zoom (`scale → 1.12`) dentro del arco, el texto sube
-       (`y: -80`) y se atenúa hasta `opacity: 0.25` (nunca 0), y la decoración hace parallax. **Se
-       monta tras el primer scroll** y usa `to` desde el estado natural: durante la carga el hero no
-       recibe ningún estilo (lo verifica un E2E con MutationObserver).
-     - Banda marquee (`BandaMarquee.astro`, decorativa y `aria-hidden`): bucle `xPercent: -50` con el
-       contenido duplicado, pausado fuera de pantalla (`toggleActions`) y acelerado con la velocidad
-       del scroll (`velocityToTimeScale`, de 1× a 4×).
+7. **Coreografía** (`config.ts` + `sections.ts`; scroll con GSAP, hovers en CSS):
+
+   | Sección     | Micro-interacciones                                                                                                                                                                                                                                |
+   | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Global      | Barra de progreso de lectura (`scaleX`, scrub).                                                                                                                                                                                                    |
+   | Navbar      | Subrayado de los enlaces desde la izquierda (`scaleX`, 0,3 s, CSS). Menú móvil: enlaces escalonados (y 12→0, 0,35 s, stagger 40 ms, WAAPI). Botones: elevación de 2 px y empujón del icono.                                                        |
+   | Hero        | Nada en la carga. Un pulso único del punto de guardia (CSS, 0,6 s, una vez). Capa decorativa que sigue al cursor ±6 px (`quickTo`, 0,6 s, solo puntero fino). Salida sutil con scrub tras el primer scroll (foto 1,06, texto y −40, opacidad 0,6). |
+   | Servicios   | Tarjetas: y 24→0 (0,6 s, stagger 0,08, `power3.out`). Foto: zoom-out 1,08→1 (0,7 s). Hover: foto 1,04 y texto −4 px (0,4 s, CSS).                                                                                                                  |
+   | Pasos       | Iconos y números: escala 0,94→1 (0,5 s, `power3.out`, sin rebote). Línea: `scaleX` (0,6 s). Texto: y 12 (0,45 s). Desktop: línea de progreso con scrub.                                                                                            |
+   | Marquee     | **Opción A:** se desplaza **solo mientras hay scroll** (`xPercent` 0→−25 con scrub 0,5) y se para cuando el usuario para. Sin bucle autónomo.                                                                                                      |
+   | Equipo      | Marco de la foto: y 32→0 (0,7 s) y foto de 1,06→1. Bio, credenciales y CTAs escalonados (y 12, 0,45 s); checks con escala 0,9→1. Parallax de la decoración (amplitud 80).                                                                          |
+   | Titulares   | Palabra a palabra desde la máscara (`yPercent` 110→0, 0,6 s, stagger 0,04).                                                                                                                                                                        |
+   | Testimonios | Bloque con y 24 (0,6 s). Estrellas: escala 0,8→1 (0,3 s, stagger 0,04). Al cambiar de opinión, la cita entra con opacidad e y 8 (0,4 s, WAAPI). Punto activo con escala 1,25.                                                                      |
+   | Formulario  | Tarjeta con y 24 (0,6 s). Beneficios: x −8→0 (0,45 s). Errores: `rise-in` (0,2 s, CSS). Éxito: `fade-up` (0,35 s, CSS). Sin "shake". Nunca `pointer-events: none`.                                                                                 |
+   | Footer      | Columnas escalonadas (y 24, 0,5 s). Hover de 2 px en redes y "Volver arriba".                                                                                                                                                                      |
+
+   Las micro-animaciones que no dependen de GSAP (menú móvil y cambio de cita) usan **WAAPI** y
+   comprueban `prefers-reduced-motion`; las de CSS usan `motion-safe:`.
+
 8. `will-change` solo durante la animación (GSAP lo gestiona), nunca de forma global en CSS.
 
 ## 10. Presupuesto de rendimiento
@@ -347,16 +354,17 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 
 **Resultados del Milestone 5** (build de producción, máquina de desarrollo):
 
-| Medición                      | Móvil                                           | Desktop               |
-| ----------------------------- | ----------------------------------------------- | --------------------- |
-| Lighthouse                    | Rendimiento 98–99 · A11y 100 · BP 100 · SEO 100 | 100 · 100 · 100 · 100 |
-| LCP (simulado por Lighthouse) | 2,2–2,4 s ⚠️                                    | 0,4–0,5 s             |
-| LCP (E2E, Slow 4G + CPU ×4)   | ≤ 2,0 s ✔                                       | —                     |
-| TBT (Lighthouse)              | 0–30 ms                                         | 0 ms                  |
-| CLS                           | 0                                               | 0                     |
+| Medición                      | Móvil                                            | Desktop               |
+| ----------------------------- | ------------------------------------------------ | --------------------- |
+| Lighthouse                    | Rendimiento 98–100 · A11y 100 · BP 100 · SEO 100 | 100 · 100 · 100 · 100 |
+| LCP (simulado por Lighthouse) | 1,9–2,3 s ⚠️                                     | 0,4–0,5 s             |
+| LCP (E2E, Slow 4G + CPU ×4)   | ≤ 2,0 s ✔                                        | —                     |
+| TBT (Lighthouse)              | 0–60 ms                                          | 0 ms                  |
+| CLS                           | 0                                                | 0                     |
 
-⚠️ El LCP simulado de Lighthouse queda dentro del umbral "bueno" de Core Web Vitals (< 2,5 s), pero
-**por encima del presupuesto propio de 2,0 s**. No mejoró ni recortando fuentes (−25 KB) ni quitando
+⚠️ El LCP simulado de Lighthouse oscila entre ejecuciones. Siempre queda dentro del umbral "bueno"
+de Core Web Vitals (< 2,5 s), pero **no siempre bajo el presupuesto propio de 2,0 s**. Quitar el
+`animate-ping` infinito del hero coincidió con una ligera mejora. No mejoró ni recortando fuentes (−25 KB) ni quitando
 la precarga de Fraunces (probado y descartado). Siguientes palancas, si se quiere bajar: una imagen
 del hero más ligera o más pequeña en móvil, o servir con HTTP/2 y Brotli en producción. El preview
 local no refleja el CDN real.
@@ -434,32 +442,34 @@ falle antes.
 
 ## 13. Registro de decisiones (ADR breve)
 
-| Fecha      | Decisión                                       | Motivo                                                                                               |
-| ---------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 2026-12-01 | Astro 7 + Node 26 LTS                          | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`.          |
-| 2026-12-01 | TypeScript 6, no 7                             | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                                        |
-| 2026-12-01 | Tailwind v4 CSS-first                          | Tokens en `@theme`, sin archivo de configuración JS.                                                 |
-| 2026-12-01 | E2E contra el build de producción              | Mide el HTML/JS real que recibe el usuario.                                                          |
-| 2026-12-01 | E2E en el puerto 4322, sin reutilizar servidor | Con 4321 + `reuseExistingServer`, los tests corrían contra un `npm run dev` abierto.                 |
-| 2026-12-01 | `zod/mini` en el esquema del formulario        | Es el único esquema que llega al cliente: 24 KB → 6,7 KB gzip, para cumplir el presupuesto de 60 KB. |
-| 2026-12-01 | GSAP inyectado en las funciones de sección     | Permite testear la coreografía y la regla GPU-only con un GSAP falso en Vitest + happy-dom.          |
-| 2026-12-01 | Sin GSAP con movimiento reducido               | Además de `gsap.matchMedia`, el loader ni descarga el chunk: 0 KB para esos usuarios.                |
-| 2026-12-01 | Titulares divididos en build, sin SplitText    | Las palabras se generan en el HTML estático: 0 KB extra, sin reflow al dividir en el cliente.        |
-| 2026-12-01 | Salida del hero montada tras el primer scroll  | Permite un efecto cinematográfico sin tocar el LCP ni escribir estilos en el hero durante la carga.  |
-| 2026-12-01 | Paleta Pino & Coral                            | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                                    |
-| 2026-12-01 | Sin frameworks de UI en cliente                | El JS mínimo se escribe con `<script>` de Astro en TS.                                               |
-| 2026-12-01 | Sanitizar sin truncar                          | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.            |
-| 2026-12-01 | Imágenes de datos por clave                    | Los datos se validan y testean en Node sin depender de `astro:assets`.                               |
-| 2026-12-01 | Imagen OG generada con sharp                   | Provisional, coherente con la marca y regenerable con `npm run og:image`.                            |
-| 2026-12-01 | Menú móvil con Popover API                     | Abre, cierra, Esc y light dismiss sin JS; un script mínimo sincroniza `aria-expanded`.               |
-| 2026-12-01 | Controlador del formulario diferido            | Zod (~24 KB gzip) fuera del JS inicial; se precarga al acercarse al formulario.                      |
-| 2026-12-01 | Fotos CC0 vía Openverse                        | Licencia libre verificable y descarga permitida; Unsplash bloquea las descargas automatizadas.       |
-| 2026-12-01 | Botón flotante de WhatsApp                     | CTA persistente sin navbar sticky (menos JS y sin cambios de layout al hacer scroll).                |
-| 2026-12-01 | `content-visibility` + renderizado progresivo  | Mejor TBT y LCP sin romper anclas ni ScrollTrigger (sin render progresivo, ambos fallaban).          |
-| 2026-12-01 | Presupuesto estático dentro de `npm run build` | Un exceso de peso se detecta antes de desplegar, no en producción.                                   |
-| 2026-12-01 | Proyecto Playwright de rendimiento en serie    | La contención de CPU entre navegadores paralelos inflaba el TBT y daba falsos fallos.                |
-| 2026-12-01 | Scripts en TypeScript ejecutados por Node      | Node ≥ 22.18 elimina tipos de forma nativa: sin compilar ni `tsx`, y se testean con Vitest.          |
-| 2026-12-01 | Carruseles con `tabindex="0"` y nombre         | WCAG 2.1.1: las regiones con scroll deben ser alcanzables y desplazables con teclado (axe).          |
+| Fecha      | Decisión                                       | Motivo                                                                                                                |
+| ---------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | Astro 7 + Node 26 LTS                          | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`.                           |
+| 2026-12-01 | TypeScript 6, no 7                             | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                                                         |
+| 2026-12-01 | Tailwind v4 CSS-first                          | Tokens en `@theme`, sin archivo de configuración JS.                                                                  |
+| 2026-12-01 | E2E contra el build de producción              | Mide el HTML/JS real que recibe el usuario.                                                                           |
+| 2026-12-01 | E2E en el puerto 4322, sin reutilizar servidor | Con 4321 + `reuseExistingServer`, los tests corrían contra un `npm run dev` abierto.                                  |
+| 2026-12-01 | `zod/mini` en el esquema del formulario        | Es el único esquema que llega al cliente: 24 KB → 6,7 KB gzip, para cumplir el presupuesto de 60 KB.                  |
+| 2026-12-01 | GSAP inyectado en las funciones de sección     | Permite testear la coreografía y la regla GPU-only con un GSAP falso en Vitest + happy-dom.                           |
+| 2026-12-01 | Sin GSAP con movimiento reducido               | Además de `gsap.matchMedia`, el loader ni descarga el chunk: 0 KB para esos usuarios.                                 |
+| 2026-12-01 | Titulares divididos en build, sin SplitText    | Las palabras se generan en el HTML estático: 0 KB extra, sin reflow al dividir en el cliente.                         |
+| 2026-12-01 | Salida del hero montada tras el primer scroll  | Permite un efecto cinematográfico sin tocar el LCP ni escribir estilos en el hero durante la carga.                   |
+| 2026-12-01 | Paleta Pino & Coral                            | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                                                     |
+| 2026-12-01 | Sin frameworks de UI en cliente                | El JS mínimo se escribe con `<script>` de Astro en TS.                                                                |
+| 2026-12-01 | Sanitizar sin truncar                          | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.                             |
+| 2026-12-01 | Imágenes de datos por clave                    | Los datos se validan y testean en Node sin depender de `astro:assets`.                                                |
+| 2026-12-01 | Imagen OG generada con sharp                   | Provisional, coherente con la marca y regenerable con `npm run og:image`.                                             |
+| 2026-12-01 | Menú móvil con Popover API                     | Abre, cierra, Esc y light dismiss sin JS; un script mínimo sincroniza `aria-expanded`.                                |
+| 2026-12-01 | Controlador del formulario diferido            | Zod (~24 KB gzip) fuera del JS inicial; se precarga al acercarse al formulario.                                       |
+| 2026-12-01 | Fotos CC0 vía Openverse                        | Licencia libre verificable y descarga permitida; Unsplash bloquea las descargas automatizadas.                        |
+| 2026-12-01 | Botón flotante de WhatsApp                     | CTA persistente sin navbar sticky (menos JS y sin cambios de layout al hacer scroll).                                 |
+| 2026-12-01 | `content-visibility` + renderizado progresivo  | Mejor TBT y LCP sin romper anclas ni ScrollTrigger (sin render progresivo, ambos fallaban).                           |
+| 2026-12-01 | Presupuesto estático dentro de `npm run build` | Un exceso de peso se detecta antes de desplegar, no en producción.                                                    |
+| 2026-12-01 | Proyecto Playwright de rendimiento en serie    | La contención de CPU entre navegadores paralelos inflaba el TBT y daba falsos fallos.                                 |
+| 2026-12-01 | Scripts en TypeScript ejecutados por Node      | Node ≥ 22.18 elimina tipos de forma nativa: sin compilar ni `tsx`, y se testean con Vitest.                           |
+| 2026-12-01 | Coreografía "landing cuidada"                  | Petición del cliente: ≤ 0,7 s, power2/3.out, sin rebotes ni bucles; el marquee pasa a ir ligado al scroll (opción A). |
+| 2026-12-01 | Hovers en CSS y micro-animaciones con WAAPI    | Sin coste de JS ni dependencia de que GSAP haya cargado; siguen respetando el movimiento reducido.                    |
+| 2026-12-01 | Carruseles con `tabindex="0"` y nombre         | WCAG 2.1.1: las regiones con scroll deben ser alcanzables y desplazables con teclado (axe).                           |
 
 ## 14. Git
 

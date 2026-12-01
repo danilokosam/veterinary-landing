@@ -65,23 +65,6 @@ describe('casos límite: bloques incompletos no animan nada ni lanzan', () => {
   });
 });
 
-describe('marquee: aceleración con la velocidad del scroll', () => {
-  it('acelera al hacer scroll y vuelve a 1× al terminar', () => {
-    const fake = createFakeGsap();
-    animateMarquee(gsapOf(fake), html('<div data-marquee><div data-marquee-track></div></div>'));
-    const scrollTrigger = fake.calls[0]?.vars['scrollTrigger'] as {
-      onUpdate: (self: { getVelocity(): number }) => void;
-    };
-
-    scrollTrigger.onUpdate({ getVelocity: () => 800 });
-    const boost = fake.calls[1]?.vars as { timeScale: number; onComplete: () => void };
-    expect(boost.timeScale).toBe(3);
-
-    boost.onComplete();
-    expect(fake.calls[2]?.vars).toMatchObject({ timeScale: 1 });
-  });
-});
-
 describe('registerAnimations: ciclo de vida del hero y del escritorio', () => {
   afterEach(() => {
     vi.restoreAllMocks();

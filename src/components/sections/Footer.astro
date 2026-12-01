@@ -16,7 +16,7 @@ const link = 'transition-colors hover:text-coral-400';
 
 <footer id="contacto" class="bg-pine-950 pt-16 pb-8 text-pine-200">
   <div class="container-page grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_0.8fr]">
-    <div>
+    <div data-footer-col>
       <p class="flex items-center gap-2.5 text-cream-50">
         <span class="grid size-10 place-items-center rounded-xl bg-coral-500 text-pine-950">
           <Icon name="paw" size={22} />
@@ -32,7 +32,7 @@ const link = 'transition-colors hover:text-coral-400';
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${clinic.shortName} en ${socialLabels[s.network]}`}
-              class="grid size-10 place-items-center rounded-full bg-pine-900 text-pine-100 transition-colors hover:bg-coral-500 hover:text-pine-950"
+              class="grid size-10 place-items-center rounded-full bg-pine-900 text-pine-100 transition-[transform,background-color,color] duration-200 ease-power2-out hover:bg-coral-500 hover:text-pine-950 motion-safe:hover:-translate-y-0.5"
             >
               <Icon name={s.network} size={18} />
             </a>
@@ -41,7 +41,7 @@ const link = 'transition-colors hover:text-coral-400';
       </ul>
     </div>
 
-    <div>
+    <div data-footer-col>
       <h2 class={heading}>Contacto</h2>
       <address class="mt-5 space-y-3.5 not-italic">
         <a
@@ -77,7 +77,7 @@ const link = 'transition-colors hover:text-coral-400';
       </address>
     </div>
 
-    <div>
+    <div data-footer-col>
       <h2 class={heading}>Horario</h2>
       <ul class="mt-5 space-y-2">
         {clinic.openingHoursDisplay.map((line) => (
@@ -86,7 +86,7 @@ const link = 'transition-colors hover:text-coral-400';
       </ul>
     </div>
 
-    <nav aria-label="Enlaces del pie">
+    <nav aria-label="Enlaces del pie" data-footer-col>
       <h2 class={heading}>Enlaces</h2>
       <ul class="mt-5 space-y-2">
         {navigation.map((item) => (
@@ -104,7 +104,13 @@ const link = 'transition-colors hover:text-coral-400';
     <p>
       © {year} {clinic.name}. Fotografías CC0.
     </p>
-    <a href="#inicio" class:list={['inline-flex items-center gap-2', link]}>
+    <a
+      href="#inicio"
+      class:list={[
+        'inline-flex items-center gap-2 [&_svg]:transition-transform [&_svg]:duration-200 motion-safe:hover:[&_svg]:-translate-y-0.5',
+        link,
+      ]}
+    >
       Volver arriba <Icon name="arrow-up" size={16} />
     </a>
   </div>

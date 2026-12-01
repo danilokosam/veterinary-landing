@@ -10,7 +10,6 @@ import {
   animateStepsProgress,
 } from '@/lib/animations/sections';
 import type { GsapLike } from '@/lib/animations/types';
-import { velocityToTimeScale } from '@/lib/animations/viewport';
 import { createFakeGsap, stubRectTop } from './fake-gsap';
 
 const FIXTURE = `
@@ -93,7 +92,7 @@ describe('efectos de scroll "de gran marca"', () => {
     animateHighlights(gsapOf(fake), el('#servicios'));
     const zoom = fake.calls.find((c) => c.targets[0]?.hasAttribute('data-highlight-media'));
     expect(zoom?.targets).toHaveLength(4);
-    expect(zoom?.vars).toMatchObject({ scale: 1.15, scrollTrigger: { once: true } });
+    expect(zoom?.vars).toMatchObject({ scale: 1.08, scrollTrigger: { once: true } });
   });
 
   it('pasos: línea de progreso con scrub', () => {
@@ -103,15 +102,17 @@ describe('efectos de scroll "de gran marca"', () => {
     expect(fake.calls[0]?.vars).toMatchObject({ scaleX: 1, scrollTrigger: { scrub: 0.5 } });
   });
 
-  it('marquee: bucle infinito en xPercent que se pausa fuera de pantalla', () => {
+  it('marquee (opción A): solo se mueve con el scroll, ligado con scrub, sin bucle', () => {
     animateMarquee(gsapOf(fake), el('[data-marquee]'));
-    expect(fake.calls[0]?.method).toBe('to');
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0]?.method).toBe('fromTo');
+    expect(fake.calls[0]?.fromVars).toMatchObject({ xPercent: 0 });
     expect(fake.calls[0]?.vars).toMatchObject({
-      xPercent: -50,
-      repeat: -1,
+      xPercent: -25,
       ease: 'none',
-      scrollTrigger: { toggleActions: 'play pause resume pause' },
+      scrollTrigger: { start: 'top bottom', end: 'bottom top', scrub: 0.5 },
     });
+    expect(fake.calls[0]?.vars).not.toHaveProperty('repeat');
   });
 
   it('todos los efectos usan solo transform/opacity', () => {
@@ -127,14 +128,5 @@ describe('efectos de scroll "de gran marca"', () => {
       expect(() => assertGpuSafe(call.vars)).not.toThrow();
       if (call.fromVars) expect(() => assertGpuSafe(call.fromVars ?? {})).not.toThrow();
     }
-  });
-});
-
-describe('velocityToTimeScale', () => {
-  it('acelera el marquee con la velocidad del scroll, con tope', () => {
-    expect(velocityToTimeScale(0)).toBe(1);
-    expect(velocityToTimeScale(400)).toBe(2);
-    expect(velocityToTimeScale(-400)).toBe(2);
-    expect(velocityToTimeScale(1e6)).toBe(4);
   });
 });

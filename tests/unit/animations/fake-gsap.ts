@@ -36,6 +36,12 @@ export function createFakeGsap() {
     to: record('tl.to'),
   };
 
+  const quickTos: {
+    target: Element;
+    prop: string;
+    vars: Record<string, unknown>;
+    set: ReturnType<typeof vi.fn>;
+  }[] = [];
   const mmCallbacks: { conditions: unknown; fn: () => unknown }[] = [];
   const revert = vi.fn();
 
@@ -48,6 +54,11 @@ export function createFakeGsap() {
       return timeline;
     },
     registerPlugin: vi.fn(),
+    quickTo: vi.fn((target: Element, prop: string, vars: Record<string, unknown> = {}) => {
+      const set = vi.fn();
+      quickTos.push({ target, prop, vars, set });
+      return set;
+    }),
     context: vi.fn((fn: () => void) => {
       fn();
       return { revert: vi.fn() };
@@ -58,7 +69,7 @@ export function createFakeGsap() {
     })),
   };
 
-  return { gsap, calls, mmCallbacks, revert };
+  return { gsap, calls, mmCallbacks, revert, quickTos };
 }
 
 /** Hace que `getBoundingClientRect().top` devuelva un valor fijo para todos los elementos. */

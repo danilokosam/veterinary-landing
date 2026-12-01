@@ -1,6 +1,6 @@
 import { MOTION } from './config';
-import type { GsapLike } from './types';
-import { isBelowFold, parallaxRange, velocityToTimeScale } from './viewport';
+import type { GsapLike, GsapPointer } from './types';
+import { isBelowFold, parallaxRange, pointerOffset } from './viewport';
 
 const once = (trigger: Element) => ({ trigger, start: MOTION.start, once: true });
 
@@ -138,30 +138,84 @@ export function animateStepsProgress(gsap: GsapLike, section: HTMLElement): void
 }
 
 /**
- * Banda marquee: bucle infinito en xPercent (la pista contiene el contenido duplicado) que se
- * pausa fuera de pantalla y acelera con la velocidad del scroll.
+ * Banda marquee (opción A): se desplaza SOLO mientras el usuario hace scroll (scrub); cuando
+ * deja de hacer scroll, se para. Sin bucle autónomo, sin consumo en reposo.
  */
 export function animateMarquee(gsap: GsapLike, band: HTMLElement): void {
   const track = band.querySelector('[data-marquee-track]');
   if (!track) return;
-  const loop = gsap.to(track, {
-    xPercent: -50,
-    repeat: -1,
-    ease: 'none',
-    duration: MOTION.marquee.duration,
-    scrollTrigger: {
-      trigger: band,
-      start: 'top bottom',
-      end: 'bottom top',
-      toggleActions: 'play pause resume pause',
-      onUpdate: (self: { getVelocity(): number }) => {
-        gsap.to(loop as object, {
-          timeScale: velocityToTimeScale(self.getVelocity()),
-          duration: 0.2,
-          overwrite: true,
-          onComplete: () => void gsap.to(loop as object, { timeScale: 1, duration: 0.8 }),
-        });
-      },
+  gsap.fromTo(
+    track,
+    { xPercent: 0 },
+    {
+      xPercent: MOTION.marquee.xPercent,
+      ease: 'none',
+      scrollTrigger: scrubbed(band, 'top bottom', 'bottom top', MOTION.marquee.scrub),
     },
-  });
+  );
+}
+
+/* ───────────── Micro-interacciones de entrada (once, ≤ 0,7 s) ───────────── */
+
+/** Equipo: marco de la foto que sube, foto de 1,06 a 1, texto escalonado y checks. */
+export function animateTeamEntrance(gsap: GsapLike, section: HTMLElement): void {
+  const frame = section.querySelector('[data-team-photo-frame]');
+  if (frame && isBelowFold(frame)) {
+    gsap.from(frame, { ...MOTION.frame, scrollTrigger: once(frame) });
+    const photo = frame.querySelector('[data-team-photo]');
+    if (photo) gsap.from(photo, { ...MOTION.photo, scrollTrigger: once(frame) });
+  }
+
+  const items = all(section, '[data-team-item]');
+  const first = items[0];
+  if (first && isBelowFold(first)) {
+    gsap.from(items, { ...MOTION.text, scrollTrigger: once(first) });
+    const checks = all(section, '[data-check]');
+    if (checks.length) gsap.from(checks, { ...MOTION.check, scrollTrigger: once(first) });
+  }
+}
+
+/** Testimonios: estrellas escalonadas. */
+export function animateStars(gsap: GsapLike, section: HTMLElement): void {
+  const stars = all(section, '[data-star]');
+  const first = stars[0];
+  if (!first || !isBelowFold(first)) return;
+  gsap.from(stars, { ...MOTION.stars, scrollTrigger: once(first) });
+}
+
+/** Formulario: los beneficios entran desde la izquierda. */
+export function animateFormEntrance(gsap: GsapLike, section: HTMLElement): void {
+  const benefits = all(section, '[data-benefit]');
+  const first = benefits[0];
+  if (!first || !isBelowFold(first)) return;
+  gsap.from(benefits, { ...MOTION.benefits, scrollTrigger: once(first) });
+}
+
+/** Footer: columnas escalonadas. */
+export function animateFooter(gsap: GsapLike, footer: HTMLElement): void {
+  const columns = all(footer, '[data-footer-col]');
+  const first = columns[0];
+  if (!first || !isBelowFold(first)) return;
+  gsap.from(columns, { ...MOTION.footer, scrollTrigger: once(first) });
+}
+
+/**
+ * Hero (solo puntero fino): la capa decorativa sigue al cursor ±6 px con quickTo. Se anima la
+ * CAPA, no cada forma, para no chocar con el parallax de scroll de las formas.
+ * Devuelve la limpieza del listener.
+ */
+export function animateHeroPointer(gsap: GsapPointer, hero: HTMLElement): () => void {
+  const layer = hero.querySelector('[data-decor-layer]');
+  if (!layer) return () => {};
+  const { max, duration, ease } = MOTION.pointer;
+  const toX = gsap.quickTo(layer, 'x', { duration, ease });
+  const toY = gsap.quickTo(layer, 'y', { duration, ease });
+  const onMove = (event: Event) => {
+    const { clientX, clientY } = event as PointerEvent;
+    const { x, y } = pointerOffset(clientX, clientY, hero.getBoundingClientRect(), max);
+    toX(x);
+    toY(y);
+  };
+  hero.addEventListener('pointermove', onMove, { passive: true });
+  return () => hero.removeEventListener('pointermove', onMove);
 }
