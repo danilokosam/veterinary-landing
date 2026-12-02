@@ -35,83 +35,123 @@ const shapes: Shape[] = [
 ];
 ---
 
-<section
-  id="inicio"
-  data-nav-theme="dark"
-  class="relative isolate overflow-hidden bg-pine-950 text-cream-50"
->
-  <div
-    aria-hidden="true"
-    class="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_78%_30%,var(--color-pine-800),transparent_70%)]"
-  ></div>
-
-  <div class="container-page grid items-center gap-12 pt-28 pb-14 lg:min-h-[44rem] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-32 lg:pb-20">
-    <div class="max-w-xl" data-hero-text>
-      <p class="inline-flex items-center gap-2 rounded-full bg-pine-800/80 px-3.5 py-1.5 text-sm font-medium text-pine-100">
-        <Icon name="paw" size={16} class="text-coral-400" />
-        {hero.eyebrow}
-      </p>
-
-      <h1 class="mt-6 font-display text-display font-black tracking-tight text-balance">
-        {hero.title} <span class="text-coral-400 italic">{hero.titleAccent}</span>
-      </h1>
-
-      <p class="mt-6 max-w-lg text-lg text-pretty text-pine-200">{hero.subtitle}</p>
-
-      <div class="mt-9 flex flex-wrap gap-3">
-        <Button href={hero.primaryCta.href} size="lg">
-          <Icon name="whatsapp" size={20} />
-          {hero.primaryCta.label}
-        </Button>
-        <Button href={hero.secondaryCta.href} variant="outline-light" size="lg" external>
-          <Icon name="siren" size={20} class="text-coral-400" />
-          {hero.secondaryCta.label}
-        </Button>
-      </div>
-
-      <dl class="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-pine-800 pt-6">
-        {hero.trust.map((item) => (
-          <div>
-            <dt class="sr-only">{item.label}</dt>
-            <dd class="font-display text-2xl font-extrabold text-cream-50">{item.value}</dd>
-            <dd class="mt-1 text-sm text-pine-200">{item.label}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-
-    <div class="relative mx-auto w-full max-w-sm sm:max-w-md lg:max-w-lg">
-      <div class="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[2.5rem] bg-pine-800 shadow-2xl ring-1 ring-pine-700/60">
-        <ResponsiveImage
-          image={hero.image}
-          alt={hero.imageAlt}
-          sizes="(min-width: 1024px) 512px, (min-width: 640px) 448px, 90vw"
-          widths={[384, 512, 768, 1024]}
-          priority
-          class="size-full object-cover"
-          data-hero-image
-        />
-      </div>
-      <FloatingShapes shapes={shapes} class="-inset-8 z-10" />
-      <div class="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-cream-50 px-4 py-3 text-ink shadow-card sm:-left-6">
-        <span class="relative flex size-3">
-          <span class="relative size-3 rounded-full bg-whatsapp motion-safe:animate-pulse-once"></span>
-        </span>
-        <p class="text-sm leading-tight">
-          <strong class="block font-semibold">Veterinario de guardia</strong>
-          <span class="text-muted">Atendemos hoy · respuesta en minutos</span>
+<!--
+  Acercamiento del hero (escritorio, con movimiento permitido): el envoltorio reserva en CSS el
+  recorrido (un separador de 90vh) y el hero se queda fijo (sticky) mientras lib/animations
+  (animateHeroZoom) acerca un poco al perro y hace crecer una patita coral que lleva a Servicios. Al ser CSS estático, no hay
+  saltos de layout aunque GSAP cargue tarde; sin JS, el hero simplemente se detiene un momento.
+-->
+<div data-hero-zoom class="bg-pine-950">
+  <section
+    id="inicio"
+    data-nav-theme="dark"
+    class="relative isolate overflow-hidden bg-pine-950 text-cream-50 lg:motion-safe:sticky lg:motion-safe:top-0 lg:motion-safe:grid lg:motion-safe:min-h-dvh lg:motion-safe:grid-rows-[1fr_auto]"
+  >
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_78%_30%,var(--color-pine-800),transparent_70%)]"
+    ></div>
+    <div class="container-page grid items-center gap-12 pt-28 pb-14 lg:min-h-[44rem] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-32 lg:pb-20">
+      <div class="max-w-xl" data-hero-text>
+        <p class="inline-flex items-center gap-2 rounded-full bg-pine-800/80 px-3.5 py-1.5 text-sm font-medium text-pine-100">
+          <Icon name="paw" size={16} class="text-coral-400" />
+          {hero.eyebrow}
         </p>
+
+        <h1 class="mt-6 font-display text-display font-black tracking-tight text-balance">
+          {hero.title} <span class="text-coral-400 italic">{hero.titleAccent}</span>
+        </h1>
+
+        <p class="mt-6 max-w-lg text-lg text-pretty text-pine-200">{hero.subtitle}</p>
+
+        <div class="mt-9 flex flex-wrap gap-3">
+          <Button href={hero.primaryCta.href} size="lg">
+            <Icon name="whatsapp" size={20} />
+            {hero.primaryCta.label}
+          </Button>
+          <Button href={hero.secondaryCta.href} variant="outline-light" size="lg" external>
+            <Icon name="siren" size={20} class="text-coral-400" />
+            {hero.secondaryCta.label}
+          </Button>
+        </div>
+
+        <dl class="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-pine-800 pt-6">
+          {hero.trust.map((item) => (
+            <div>
+              <dt class="sr-only">{item.label}</dt>
+              <dd class="font-display text-2xl font-extrabold text-cream-50">{item.value}</dd>
+              <dd class="mt-1 text-sm text-pine-200">{item.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class="relative mx-auto w-full max-w-sm sm:max-w-md lg:max-w-lg" data-hero-visual>
+        <div
+          data-hero-frame
+          class="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-[2.5rem] bg-pine-800 shadow-2xl ring-1 ring-pine-700/60"
+        >
+          <ResponsiveImage
+            image={hero.image}
+            alt={hero.imageAlt}
+            sizes="(min-width: 1024px) 512px, (min-width: 640px) 448px, 90vw"
+            widths={[384, 512, 768, 1024]}
+            priority
+            class="size-full object-cover"
+            data-hero-image
+          />
+        </div>
+        <FloatingShapes shapes={shapes} class="-inset-8 z-10" />
+        <div
+          data-hero-badge
+          class="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-cream-50 px-4 py-3 text-ink shadow-card sm:-left-6"
+        >
+          <span class="relative flex size-3">
+            <span class="relative size-3 rounded-full bg-whatsapp motion-safe:animate-pulse-once"></span>
+          </span>
+          <p class="text-sm leading-tight">
+            <strong class="block font-semibold">Veterinario de guardia</strong>
+            <span class="text-muted">Atendemos hoy · respuesta en minutos</span>
+          </p>
+        </div>
       </div>
     </div>
-  </div>
-
-  <div class="border-t border-pine-800/80 bg-pine-950/70">
-    <div class="container-page flex flex-col items-start justify-between gap-4 py-6 sm:flex-row sm:items-center">
-      <p class="font-display text-xl text-pine-100 sm:text-2xl">{hero.bottomTitle}</p>
-      <Button href={hero.bottomCta.href} variant="outline-light" size="sm">
-        {hero.bottomCta.label}
-        <Icon name="arrow-right" size={16} />
-      </Button>
+    <div data-hero-bottom class="border-t border-pine-800/80 bg-pine-950/70">
+      <div class="container-page flex flex-col items-start justify-between gap-4 py-6 sm:flex-row sm:items-center">
+        <p class="font-display text-xl text-pine-100 sm:text-2xl">{hero.bottomTitle}</p>
+        <Button href={hero.bottomCta.href} variant="outline-light" size="sm">
+          {hero.bottomCta.label}
+          <Icon name="arrow-right" size={16} />
+        </Button>
+      </div>
     </div>
-  </div>
-</section>
+
+    <!--
+      Transición a Servicios (solo escritorio con movimiento): patita coral vectorial, dibujada a
+      su tamaño final y escalada hacia abajo (siempre nítida), y una capa del color de Servicios
+      que termina de cubrir la pantalla. Decorativas e invisibles hasta que actúa GSAP.
+    -->
+    <svg
+      aria-hidden="true"
+      data-hero-paw
+      viewBox="0 0 100 100"
+      class="pointer-events-none absolute top-[50vh] left-1/2 z-20 hidden size-[140vmax] -translate-1/2 fill-coral-500 opacity-0 lg:motion-safe:block"
+    >
+      <ellipse cx="50" cy="67" rx="23" ry="20"></ellipse>
+      <ellipse cx="22" cy="42" rx="9" ry="12" transform="rotate(-20 22 42)"></ellipse>
+      <ellipse cx="39" cy="24" rx="9.5" ry="12.5" transform="rotate(-6 39 24)"></ellipse>
+      <ellipse cx="61" cy="24" rx="9.5" ry="12.5" transform="rotate(6 61 24)"></ellipse>
+      <ellipse cx="78" cy="42" rx="9" ry="12" transform="rotate(20 78 42)"></ellipse>
+    </svg>
+    <div
+      aria-hidden="true"
+      data-hero-cover
+      class="pointer-events-none absolute inset-0 z-20 hidden bg-coral-500 opacity-0 lg:motion-safe:block"
+    ></div>
+  </section>
+  <!--
+    Recorrido del acercamiento. Es un hijo y no un padding porque sticky solo se mueve dentro de
+    la caja de contenido del padre.
+  -->
+  <div aria-hidden="true" class="hidden lg:motion-safe:block lg:motion-safe:h-[90vh]"></div>
+</div>

@@ -55,7 +55,7 @@ describe('registerAnimations', () => {
       <section id="inicio"><div data-hero-text></div><img data-hero-image alt=""></section>`;
     const fake = createFakeGsap();
     const cleanup = registerAnimations(fake.gsap as unknown as GsapFull, {}, document);
-    fake.mmCallbacks[0]?.fn();
+    fake.mmCallbacks.find((c) => c.conditions === MEDIA.motionOKMobile)?.fn();
     const heroCalls = () => fake.calls.filter((c) => c.targets[0]?.closest('#inicio'));
     expect(heroCalls()).toEqual([]);
 

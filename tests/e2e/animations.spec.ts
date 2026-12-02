@@ -57,15 +57,34 @@ test.describe('con animaciones', () => {
   test.beforeEach(async ({ page }) => {
     // Registra cualquier cambio de estilo en el hero desde el primer byte.
     await page.addInitScript(() => {
-      const w = window as unknown as { __heroMutations: string[]; __cls: number };
+      const w = window as unknown as {
+        __heroMutations: string[];
+        __cls: number;
+        __clsSources: string[];
+      };
       w.__heroMutations = [];
       w.__cls = 0;
+      w.__clsSources = [];
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries() as (PerformanceEntry & {
           value: number;
           hadRecentInput: boolean;
+          sources?: {
+            node?: Node | null;
+            previousRect: DOMRectReadOnly;
+            currentRect: DOMRectReadOnly;
+          }[];
         })[]) {
-          if (!entry.hadRecentInput) w.__cls += entry.value;
+          if (entry.hadRecentInput) continue;
+          w.__cls += entry.value;
+          // Diagnóstico: qué se movió, para que un fallo diga la causa y no solo la cifra.
+          for (const source of entry.sources ?? []) {
+            const el = source.node instanceof Element ? source.node : null;
+            const name = el ? el.id || `${el.tagName}.${String(el.className).slice(0, 40)}` : '?';
+            w.__clsSources.push(
+              `${entry.value.toFixed(3)} @${Math.round(scrollY)} ${name} y ${Math.round(source.previousRect.y)}→${Math.round(source.currentRect.y)} h ${Math.round(source.previousRect.height)}→${Math.round(source.currentRect.height)}`,
+            );
+          }
         }
       }).observe({ type: 'layout-shift', buffered: true });
       document.addEventListener('DOMContentLoaded', () => {
@@ -180,8 +199,11 @@ test.describe('con animaciones', () => {
     await scrollThrough(page);
     await page.waitForTimeout(800);
 
-    const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
-    expect(cls).toBeLessThan(0.02);
+    const { cls, sources } = await page.evaluate(() => {
+      const w = window as unknown as { __cls: number; __clsSources: string[] };
+      return { cls: w.__cls, sources: w.__clsSources };
+    });
+    expect(cls, ['desplazamientos:', ...sources].join(' | ')).toBeLessThan(0.02);
     expect(errors).toEqual([]);
   });
 });
@@ -207,9 +229,46 @@ test.describe('efectos de scroll de gran marca', () => {
       .toBeGreaterThan(0.25);
   });
 
-  test('el hero sale con zoom y parallax al hacer scroll, y vuelve intacto al subir', async ({
+  test('desktop: el perro se acerca un poco y una patita coral lleva a Servicios', async ({
     page,
-  }) => {
+  }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith('mobile'), 'solo escritorio');
+    await page.goto('/');
+    await waitForAnimations(page);
+    const frame = page.locator('[data-hero-frame]');
+    const paw = page.locator('[data-hero-paw]');
+    const cover = page.locator('[data-hero-cover]');
+    const header = page.getByRole('banner');
+    const opacityOf = (locator: typeof paw) =>
+      locator.evaluate((el) => Number(getComputedStyle(el).opacity));
+    const viewport = page.viewportSize() ?? { width: 1280, height: 720 };
+    const before = (await frame.boundingBox())?.width ?? 0;
+    await expect(paw).toHaveCSS('opacity', '0');
+
+    // A mitad del recorrido: hero fijo, la patita ya asoma y el perro apenas se ha acercado.
+    await page.mouse.wheel(0, viewport.height * 0.45);
+    await expect.poll(() => opacityOf(paw), { timeout: 3_000 }).toBeGreaterThan(0.3);
+    expect((await page.locator('#inicio').boundingBox())?.y).toBe(0);
+    expect((await frame.boundingBox())?.width ?? 0).toBeLessThanOrEqual(before * 1.15 + 1);
+
+    // Al final: pantalla coral (el fondo de Servicios) y nav en coral.
+    await page.mouse.wheel(0, viewport.height * 0.5);
+    await expect.poll(() => opacityOf(cover), { timeout: 4_000 }).toBeGreaterThan(0.95);
+    await expect(header).toHaveAttribute('data-nav-theme', 'coral');
+
+    // Al seguir, entra Servicios sin corte; al volver arriba, todo como en el HTML estático.
+    await page.mouse.wheel(0, viewport.height * 0.6);
+    await expect(header).toHaveAttribute('data-nav-theme', 'coral');
+    await page.mouse.wheel(0, -5000);
+    await expect(page.locator('#inicio h1')).toHaveCSS('opacity', '1', { timeout: 4_000 });
+    await expect.poll(() => opacityOf(paw), { timeout: 4_000 }).toBe(0);
+    await expect(header).toHaveAttribute('data-nav-theme', 'dark');
+  });
+
+  test('móvil: el hero sale con zoom y parallax al hacer scroll, y vuelve intacto al subir', async ({
+    page,
+  }, testInfo) => {
+    test.skip(!testInfo.project.name.startsWith('mobile'), 'solo móvil');
     await page.goto('/');
     await waitForAnimations(page);
     await expect(page.locator('img[data-hero-image]')).toHaveCSS('transform', 'none');

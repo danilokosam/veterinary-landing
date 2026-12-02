@@ -6,6 +6,7 @@ import {
   animateHeadings,
   animateHeroPointer,
   animateHeroScroll,
+  animateHeroZoom,
   animateHighlights,
   animateManifesto,
   animateMarquee,
@@ -44,6 +45,23 @@ export interface RegisterOptions {
 type Context = { revert(): void };
 
 /**
+ * Monta la animación del hero en el primer scroll del usuario (o ya, si la página cargó con
+ * scroll): durante la carga el hero no recibe ni un estilo (LCP intacto). Devuelve la limpieza.
+ */
+function onFirstScroll(gsap: GsapFull, hero: HTMLElement, animate: SectionAnimation): () => void {
+  let context: Context | undefined;
+  const start = () => {
+    context ??= gsap.context(() => animate(gsap, hero), hero);
+  };
+  if (window.scrollY > 0) start();
+  else window.addEventListener('scroll', start, { once: true, passive: true });
+  return () => {
+    window.removeEventListener('scroll', start);
+    context?.revert();
+  };
+}
+
+/**
  * Monta todas las animaciones bajo `gsap.matchMedia()`: solo se ejecutan con
  * `prefers-reduced-motion: no-preference` y se revierten solas si la preferencia cambia.
  * Cada sección vive en su propio `gsap.context()`, acotado a su elemento, y se monta como un
@@ -68,31 +86,25 @@ export function registerAnimations(
     jobs.push(() => contexts.push(gsap.context(() => animateHeadings(gsap, root), root)));
     const cancel = schedule(jobs, onReady);
 
-    // La salida del hero se monta tras el primer scroll: cero estilos en el hero durante la carga.
-    const hero = root.querySelector<HTMLElement>('#inicio');
-    let heroContext: Context | undefined;
-    const startHero = () => {
-      if (hero && !heroContext) {
-        heroContext = gsap.context(() => animateHeroScroll(gsap, hero), hero);
-      }
-    };
-    if (hero) {
-      if (window.scrollY > 0) startHero();
-      else window.addEventListener('scroll', startHero, { once: true, passive: true });
-    }
-
     return () => {
       cancel();
       for (const context of contexts) context.revert();
-      window.removeEventListener('scroll', startHero);
-      heroContext?.revert();
     };
   });
+
+  const hero = root.querySelector<HTMLElement>('#inicio');
 
   mm.add(MEDIA.motionOKDesktop, () => {
     const steps = root.querySelector<HTMLElement>('#como-funciona');
     if (steps) gsap.context(() => animateStepsProgress(gsap, steps), steps);
+    // Escritorio: acercamiento de la foto hasta llenar la pantalla (hero fijo con sticky).
+    return hero ? onFirstScroll(gsap, hero, animateHeroZoom) : undefined;
   });
+
+  // Móvil y tableta: la foto va debajo del texto; se mantiene la salida suave.
+  mm.add(MEDIA.motionOKMobile, () =>
+    hero ? onFirstScroll(gsap, hero, animateHeroScroll) : undefined,
+  );
 
   mm.add(MEDIA.motionOKPointer, () => {
     const hero = root.querySelector<HTMLElement>('#inicio');

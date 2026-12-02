@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { MEDIA } from '@/lib/animations/config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerAnimations } from '@/lib/animations/register';
 import {
@@ -73,6 +74,10 @@ describe('registerAnimations: ciclo de vida del hero y del escritorio', () => {
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
   });
 
+  /** La salida del hero (móvil) vive en su propio bloque de matchMedia. */
+  const heroBlock = (f: ReturnType<typeof createFakeGsap>) =>
+    f.mmCallbacks.find((c) => c.conditions === MEDIA.motionOKMobile);
+
   const HERO =
     '<section id="inicio"><div data-hero-text></div><img data-hero-image alt=""></section>';
 
@@ -81,7 +86,7 @@ describe('registerAnimations: ciclo de vida del hero y del escritorio', () => {
     Object.defineProperty(window, 'scrollY', { value: 600, configurable: true });
     const fake = createFakeGsap();
     registerAnimations(fake.gsap as unknown as GsapFull, {}, document);
-    fake.mmCallbacks[0]?.fn();
+    heroBlock(fake)?.fn();
     expect(fake.calls.some((c) => c.targets[0]?.closest('#inicio'))).toBe(true);
   });
 
@@ -94,7 +99,7 @@ describe('registerAnimations: ciclo de vida del hero y del escritorio', () => {
       return { revert: heroRevert };
     });
     registerAnimations(fake.gsap as unknown as GsapFull, {}, document);
-    const cleanup = fake.mmCallbacks[0]?.fn() as unknown as () => void;
+    const cleanup = heroBlock(fake)?.fn() as unknown as () => void;
 
     // Sin scroll todavía: limpiar no revierte nada y el listener desaparece.
     cleanup();
@@ -108,7 +113,7 @@ describe('registerAnimations: ciclo de vida del hero y del escritorio', () => {
       return { revert: heroRevert };
     });
     registerAnimations(fake2.gsap as unknown as GsapFull, {}, document);
-    const cleanup2 = fake2.mmCallbacks[0]?.fn() as unknown as () => void;
+    const cleanup2 = heroBlock(fake2)?.fn() as unknown as () => void;
     window.dispatchEvent(new Event('scroll'));
     cleanup2();
     expect(heroRevert).toHaveBeenCalled();

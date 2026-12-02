@@ -112,6 +112,71 @@ export function animateHeroScroll(gsap: GsapLike, hero: HTMLElement): void {
   }
 }
 
+/**
+ * Transición del hero a Servicios (escritorio, ideas de los vídeos de referencia). Mientras el hero
+ * está fijo (sticky en CSS): el texto y los adornos se desvanecen, el perro se acerca un poco, una
+ * patita coral crece desde el centro y una capa coral termina de cubrir la pantalla. Al soltarse
+ * el hero, debajo ya está Servicios (coral): se entra sin corte. Como la salida móvil, `register`
+ * la monta tras el primer scroll; con el scroll arriba, el hero es el HTML estático.
+ */
+export function animateHeroZoom(gsap: GsapLike, hero: HTMLElement): void {
+  const frame = hero.querySelector('[data-hero-frame]');
+  if (!frame) return;
+  const {
+    scrub,
+    pinViewport,
+    textY,
+    fadeEnd,
+    frameScale,
+    pawStart,
+    pawFrom,
+    pawFade,
+    coverStart,
+    coralAt,
+  } = MOTION.heroZoom;
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+
+  // Disparador: el envoltorio, que no es sticky. El hero, ya pegado arriba tras el primer
+  // scroll, daría un inicio desplazado y la transición no arrancaría.
+  const trigger = hero.closest('[data-hero-zoom]') ?? hero;
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger,
+      start: 'top top',
+      end: () => `+=${pinViewport * window.innerHeight}`,
+      scrub,
+      invalidateOnRefresh: true,
+      // Con la pantalla ya en coral, el nav adopta el tono de Servicios (y vuelve al subir).
+      onUpdate: ({ progress }: { progress: number }) => {
+        const theme = progress >= coralAt ? 'coral' : 'dark';
+        if (nav && nav.dataset['navTheme'] !== theme) nav.dataset['navTheme'] = theme;
+      },
+    },
+  });
+
+  const text = hero.querySelector('[data-hero-text]');
+  if (text) tl.to(text, { opacity: 0, y: textY, ease: 'none', duration: fadeEnd }, 0);
+  for (const selector of ['[data-decor-layer]', '[data-hero-badge]', '[data-hero-bottom]']) {
+    const el = hero.querySelector(selector);
+    if (el) tl.to(el, { opacity: 0, ease: 'none', duration: fadeEnd }, 0);
+  }
+  tl.to(frame, { scale: frameScale, ease: 'none', duration: 0.6 }, 0);
+
+  const paw = hero.querySelector('[data-hero-paw]');
+  if (paw) {
+    // Opaca casi al instante (translúcida sobre la foto se vería turbia) y después crece.
+    tl.fromTo(paw, { opacity: 0 }, { opacity: 1, ease: 'none', duration: pawFade }, pawStart);
+    tl.fromTo(
+      paw,
+      { scale: pawFrom },
+      { scale: 1, ease: 'none', duration: 1 - pawStart },
+      pawStart,
+    );
+  }
+  const cover = hero.querySelector('[data-hero-cover]');
+  if (cover) tl.to(cover, { opacity: 1, ease: 'none', duration: 1 - coverStart }, coverStart);
+}
+
 /** Titulares [data-split]: cada [data-word] sube desde su máscara, una vez, bajo el fold. */
 export function animateHeadings(gsap: GsapLike, root: ParentNode): void {
   for (const heading of all(root, '[data-split]')) {

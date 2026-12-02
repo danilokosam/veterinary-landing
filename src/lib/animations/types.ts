@@ -6,6 +6,7 @@ type Vars = gsap.TweenVars;
 /** Subconjunto de la API de timeline que usamos (permite inyectar un GSAP falso en tests). */
 export interface TimelineLike {
   from(targets: Target, vars: Vars, position?: gsap.Position): TimelineLike;
+  to(targets: Target, vars: Vars, position?: gsap.Position): TimelineLike;
   fromTo(targets: Target, fromVars: Vars, toVars: Vars, position?: gsap.Position): TimelineLike;
 }
 
