@@ -52,10 +52,13 @@ describe('registerAnimations', () => {
 
   it('la salida del hero no se monta hasta el primer scroll (cero cambios durante la carga)', () => {
     document.body.innerHTML = `
-      <section id="inicio"><div data-hero-text></div><img data-hero-image alt=""></section>`;
+      <div data-hero-zoom>
+        <section id="inicio"><div data-hero-text></div><div data-hero-frame></div></section>
+        <div data-hero-spacer></div>
+      </div>`;
     const fake = createFakeGsap();
     const cleanup = registerAnimations(fake.gsap as unknown as GsapFull, {}, document);
-    fake.mmCallbacks.find((c) => c.conditions === MEDIA.motionOKMobile)?.fn();
+    fake.mmCallbacks.find((c) => c.conditions === MEDIA.motionOK)?.fn();
     const heroCalls = () => fake.calls.filter((c) => c.targets[0]?.closest('#inicio'));
     expect(heroCalls()).toEqual([]);
 

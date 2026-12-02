@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { clinic } from '@/data/clinic';
 import { pageContent } from '@/data/content';
 import { highlights } from '@/data/highlights';
-import { navigation, SECTION_IDS } from '@/data/navigation';
+import { chatCta, navigation, SECTION_IDS } from '@/data/navigation';
 import {
   ClinicSchema,
   HighlightsSchema,
@@ -69,7 +69,9 @@ describe('datasets de la clínica', () => {
     const hrefs = [
       pageContent.hero.primaryCta.href,
       pageContent.hero.secondaryCta.href,
-      pageContent.hero.bottomCta.href,
+      pageContent.hero.helpCta.href,
+      pageContent.hero.card.cta.href,
+      chatCta.href,
       pageContent.team.cta.href,
     ];
     for (const href of hrefs.filter((h) => h.startsWith('#'))) {
@@ -93,5 +95,10 @@ describe('datasets de la clínica', () => {
       manifesto: { ...pageContent.manifesto, lines: ['Uno', 'Dos tres', 'Cuatro'] },
     };
     expect(PageContentSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it('el "Escríbenos" del nav abre WhatsApp con un saludo de la clínica', () => {
+    expect(chatCta.href).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);
+    expect(decodeURIComponent(chatCta.href)).toContain(clinic.shortName);
   });
 });

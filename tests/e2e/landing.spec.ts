@@ -152,6 +152,47 @@ test.describe('navegación', () => {
     await expect(header).toHaveAttribute('data-nav-theme', 'dark');
   });
 
+  test('el nav muestra la hora de la clínica en Madrid (HH:MM)', async ({ page }, testInfo) => {
+    test.skip(isMobile(testInfo.project.name), 'la ubicación y la hora se ocultan en móvil');
+    await page.goto('/');
+    const clock = page.locator('[data-clinic-clock]');
+    await expect(clock).toHaveText(/^([01]\d|2[0-3]):[0-5]\d$/);
+    const expected = await page.evaluate(() =>
+      new Intl.DateTimeFormat('es-ES', {
+        timeZone: 'Europe/Madrid',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }).format(new Date()),
+    );
+    await expect(clock).toHaveText(expected);
+  });
+
+  test('el hero tiene la composición de la referencia: palabra gigante detrás del perro', async ({
+    page,
+  }, testInfo) => {
+    test.skip(isMobile(testInfo.project.name), 'composición de escritorio');
+    await page.goto('/');
+    const word = await page
+      .locator('#inicio [data-hero-fade][aria-hidden="true"]')
+      .first()
+      .boundingBox();
+    const dog = await page.locator('[data-hero-frame]').boundingBox();
+    if (!word || !dog) throw new Error('falta la palabra o la foto');
+    // La foto se solapa con la palabra y queda centrada respecto a ella.
+    expect(dog.y).toBeLessThan(word.y + word.height);
+    expect(Math.abs(dog.x + dog.width / 2 - (word.x + word.width / 2))).toBeLessThan(24);
+    // La foto va por delante de la palabra.
+    const zOf = (selector: string) =>
+      page
+        .locator(selector)
+        .first()
+        .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+    expect(await zOf('[data-hero-visual]')).toBeGreaterThan(
+      await zOf('#inicio [data-hero-fade][aria-hidden="true"]'),
+    );
+  });
+
   test('tras saltar a #servicios, el nav es coral y no tapa el titular', async ({ page }) => {
     await page.goto('/#servicios');
     await expect(page.getByRole('banner')).toHaveAttribute('data-nav-theme', 'coral');
@@ -160,20 +201,10 @@ test.describe('navegación', () => {
     expect(heading?.y ?? 0).toBeGreaterThanOrEqual(nav?.height ?? 80);
   });
 
-  test('desktop: los enlaces llevan a su sección', async ({ page }, testInfo) => {
-    test.skip(isMobile(testInfo.project.name), 'solo desktop');
-    await page.goto('/');
-    const nav = page.getByRole('navigation', { name: 'Principal' });
-    await nav.getByRole('link', { name: 'Equipo' }).click();
-    await expect(page).toHaveURL(/#equipo$/);
-    await expect(page.locator('#equipo h2')).toBeInViewport();
-  });
-
-  test('móvil: el menú se abre, navega y se cierra', async ({ page }, testInfo) => {
-    test.skip(!isMobile(testInfo.project.name), 'solo móvil');
+  test('el menú (todas las pantallas) se abre, navega y se cierra', async ({ page }) => {
     await page.goto('/');
     const toggle = page.getByRole('button', { name: 'Abrir menú' });
-    const menu = page.getByRole('navigation', { name: 'Menú móvil' });
+    const menu = page.getByRole('navigation', { name: 'Principal' });
 
     await expect(menu).toBeHidden();
     await toggle.click();

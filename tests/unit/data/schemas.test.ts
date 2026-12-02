@@ -11,6 +11,12 @@ describe('ClinicSchema', () => {
     expect(issuesAt(result)).toContain('whatsapp');
   });
 
+  it('rechaza una zona horaria IANA inexistente (la usa el reloj del nav)', () => {
+    expect(clinic.timeZone).toBe('Europe/Madrid');
+    const result = ClinicSchema.safeParse({ ...clinic, timeZone: 'Madrid/Centro' });
+    expect(issuesAt(result)).toContain('timeZone');
+  });
+
   it('rechaza un teléfono que no sea E.164 con "+"', () => {
     const result = ClinicSchema.safeParse({ ...clinic, phone: '600000000' });
     expect(issuesAt(result)).toContain('phone');

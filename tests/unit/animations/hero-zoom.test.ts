@@ -15,12 +15,12 @@ const FIXTURE = `
     <div data-hero-visual>
       <div data-hero-frame><img data-hero-image alt=""></div>
       <div data-decor-layer></div>
-      <div data-hero-badge></div>
     </div>
-    <div data-hero-bottom></div>
+    <p data-hero-fade id="palabra">HUELLA</p>
+    <div data-hero-fade id="tarjeta"></div>
     <div data-hero-paw></div>
     <div data-hero-cover></div>
-  </section></div>`;
+  </section><div data-hero-spacer></div></div>`;
 
 type Call = ReturnType<typeof createFakeGsap>['calls'][number];
 
@@ -29,7 +29,7 @@ describe('animateHeroZoom: acercamiento suave + patita hacia Servicios (escritor
   const hero = () => document.getElementById('inicio') as HTMLElement;
   const nav = () => document.querySelector('[data-nav]') as HTMLElement;
   const byTarget = (selector: string): Call | undefined =>
-    fake.calls.find((c) => c.targets[0]?.matches(selector));
+    fake.calls.find((c) => c.targets.some((t) => t.matches(selector)));
   const scrollTrigger = () =>
     fake.calls.find((c) => c.method === 'timeline')?.vars['scrollTrigger'] as Record<
       string,
@@ -44,21 +44,24 @@ describe('animateHeroZoom: acercamiento suave + patita hacia Servicios (escritor
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('una línea de tiempo ligada al scroll, disparada por el envoltorio (no sticky)', () => {
+  it('ligada al scroll mientras el hero está fijo: lo que dura el separador (no sticky)', () => {
     const st = scrollTrigger();
-    // Si se midiera el hero, ya pegado arriba tras el primer scroll, el inicio se desplazaría.
-    expect(st['trigger']).toBe(document.querySelector('[data-hero-zoom]'));
+    // El separador no es sticky: medir el hero, ya pegado, daría posiciones desplazadas.
+    expect(st['trigger']).toBe(document.querySelector('[data-hero-spacer]'));
     expect(st).toMatchObject({
-      start: 'top top',
+      start: 'top bottom',
+      end: 'bottom bottom',
       scrub: MOTION.heroZoom.scrub,
       invalidateOnRefresh: true,
     });
-    expect((st['end'] as () => string)()).toBe(`+=${MOTION.heroZoom.pinViewport * 900}`);
   });
 
-  it('el recorrido coincide con el separador de Hero.astro (misma altura en vh)', () => {
+  it('el separador de Hero.astro mide pinViewport × 100vh en todas las pantallas', () => {
     const astro = readFileSync('src/components/sections/Hero.astro', 'utf8');
-    expect(astro).toContain(`lg:motion-safe:h-[${MOTION.heroZoom.pinViewport * 100}vh]`);
+    expect(astro).toContain(`motion-safe:h-[${MOTION.heroZoom.pinViewport * 100}vh]`);
+    expect(astro).not.toContain('lg:motion-safe:h-[');
+    // Sticky anclado abajo: un hero más alto que la pantalla (móvil) deja su final a la vista.
+    expect(astro).toContain('motion-safe:top-[min(0px,calc(100svh_-_var(--hero-h)))]');
   });
 
   it('el perro solo se acerca un poco: la foto no pierde calidad', () => {
@@ -69,12 +72,12 @@ describe('animateHeroZoom: acercamiento suave + patita hacia Servicios (escritor
     expect(vars).not.toHaveProperty('y');
   });
 
-  it('texto, adornos, tarjeta y franja inferior se desvanecen al principio', () => {
+  it('texto, adornos y todo lo marcado con [data-hero-fade] se desvanecen al principio', () => {
     expect(byTarget('[data-hero-text]')?.vars).toMatchObject({
       opacity: 0,
       y: MOTION.heroZoom.textY,
     });
-    for (const selector of ['[data-decor-layer]', '[data-hero-badge]', '[data-hero-bottom]']) {
+    for (const selector of ['[data-decor-layer]', '#palabra', '#tarjeta']) {
       expect(byTarget(selector)?.vars).toMatchObject({ opacity: 0, ease: 'none' });
     }
   });
@@ -119,16 +122,22 @@ describe('animateHeroZoom: acercamiento suave + patita hacia Servicios (escritor
 });
 
 describe('animateHeroZoom: casos límite', () => {
-  it('sin envoltorio usa el propio hero, y sin nav no falla', () => {
+  it('sin separador no anima nada; sin nav, el cambio de tono no falla', () => {
     document.body.innerHTML = '<section id="inicio"><div data-hero-frame></div></section>';
     const fake = createFakeGsap();
     const hero = document.getElementById('inicio') as HTMLElement;
     animateHeroZoom(fake.gsap as unknown as GsapLike, hero);
+    expect(fake.calls).toEqual([]);
+
+    document.body.innerHTML = `<div data-hero-zoom><section id="inicio"><div data-hero-frame></div>
+      </section><div data-hero-spacer></div></div>`;
+    animateHeroZoom(
+      fake.gsap as unknown as GsapLike,
+      document.getElementById('inicio') as HTMLElement,
+    );
     const st = fake.calls.find((c) => c.method === 'timeline')?.vars['scrollTrigger'] as {
-      trigger: Element;
       onUpdate: (self: { progress: number }) => void;
     };
-    expect(st.trigger).toBe(hero);
     expect(() => st.onUpdate({ progress: 1 })).not.toThrow();
   });
 
@@ -143,7 +152,7 @@ describe('animateHeroZoom: casos límite', () => {
   });
 });
 
-describe('registro del hero por tamaño de pantalla', () => {
+describe('registro de la transición del hero', () => {
   afterEach(() => vi.restoreAllMocks());
 
   const mount = (conditions: string) => {
@@ -155,22 +164,11 @@ describe('registro del hero por tamaño de pantalla', () => {
     return { cleanup, heroCalls };
   };
 
-  it('escritorio: la transición se monta en el primer scroll, no durante la carga', () => {
-    const { cleanup, heroCalls } = mount(MEDIA.motionOKDesktop);
+  it('en todas las pantallas (también móvil) se monta en el primer scroll, no en la carga', () => {
+    const { cleanup, heroCalls } = mount(MEDIA.motionOK);
     expect(heroCalls()).toEqual([]);
     window.dispatchEvent(new Event('scroll'));
-    expect(heroCalls().some((c) => c.targets[0]?.matches('[data-hero-paw]'))).toBe(true);
-    cleanup();
-  });
-
-  it('móvil: se mantiene la salida suave (sin patita)', () => {
-    expect(MEDIA.motionOKMobile).toContain(MEDIA.motionOK);
-    expect(MEDIA.motionOKMobile).toContain('max-width: 1023.98px');
-    const { cleanup, heroCalls } = mount(MEDIA.motionOKMobile);
-    expect(heroCalls()).toEqual([]);
-    window.dispatchEvent(new Event('scroll'));
-    expect(heroCalls().some((c) => c.targets[0]?.matches('[data-hero-image]'))).toBe(true);
-    expect(heroCalls().some((c) => c.targets[0]?.matches('[data-hero-paw]'))).toBe(false);
+    expect(heroCalls().some((c) => c.targets.some((t) => t.matches('[data-hero-paw]')))).toBe(true);
     cleanup();
   });
 });

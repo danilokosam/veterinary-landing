@@ -16,14 +16,19 @@ const referencedKeys = [
 ];
 
 describe('registro de imágenes', () => {
-  it.each(referencedKeys)('la clave "%s" tiene un JPEG maestro en src/assets/images', (key) => {
-    expect(existsSync(resolve(IMAGES_DIR, `${key}.jpg`))).toBe(true);
+  it.each(referencedKeys)('la clave "%s" tiene un maestro JPEG o PNG', (key) => {
+    const exists = ['jpg', 'png'].some((ext) => existsSync(resolve(IMAGES_DIR, `${key}.${ext}`)));
+    expect(exists).toBe(true);
+  });
+
+  it('el hero es un PNG recortado (con transparencia), el resto JPEG', () => {
+    expect(existsSync(resolve(IMAGES_DIR, `${pageContent.hero.image}.png`))).toBe(true);
   });
 
   it('no hay imágenes huérfanas (todas se usan en los datos)', () => {
     const files = readdirSync(IMAGES_DIR)
-      .filter((f) => f.endsWith('.jpg'))
-      .map((f) => f.replace(/\.jpg$/, ''));
+      .filter((f) => /\.(jpg|png)$/.test(f))
+      .map((f) => f.replace(/\.(jpg|png)$/, ''));
     expect(files.sort()).toEqual([...new Set(referencedKeys)].sort());
   });
 });

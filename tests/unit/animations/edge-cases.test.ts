@@ -3,7 +3,7 @@ import { MEDIA } from '@/lib/animations/config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { registerAnimations } from '@/lib/animations/register';
 import {
-  animateHeroScroll,
+  animateHeroZoom,
   animateHighlights,
   animateManifesto,
   animateMarquee,
@@ -35,7 +35,7 @@ describe('casos límite: bloques incompletos no animan nada ni lanzan', () => {
       'pasos sin línea de progreso',
       () => animateStepsProgress(gsapOf(fake), html('<section></section>')),
     ],
-    ['hero vacío', () => animateHeroScroll(gsapOf(fake), html('<section id="inicio"></section>'))],
+    ['hero vacío', () => animateHeroZoom(gsapOf(fake), html('<section id="inicio"></section>'))],
     ['pasos sin lista', () => animateSteps(gsapOf(fake), html('<section></section>'))],
     [
       'pasos sin iconos ni números',
@@ -45,10 +45,6 @@ describe('casos límite: bloques incompletos no animan nada ni lanzan', () => {
     [
       'decoración sin velocidad',
       () => animateTeamParallax(gsapOf(fake), html('<section><span data-decor></span></section>')),
-    ],
-    [
-      'decoración del hero sin velocidad',
-      () => animateHeroScroll(gsapOf(fake), html('<section><span data-decor></span></section>')),
     ],
   ])('%s', (_name, run) => {
     expect(run).not.toThrow();
@@ -74,14 +70,16 @@ describe('registerAnimations: ciclo de vida del hero y del escritorio', () => {
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
   });
 
-  /** La salida del hero (móvil) vive en su propio bloque de matchMedia. */
+  /** La transición del hero vive en el bloque general (todas las pantallas). */
   const heroBlock = (f: ReturnType<typeof createFakeGsap>) =>
-    f.mmCallbacks.find((c) => c.conditions === MEDIA.motionOKMobile);
+    f.mmCallbacks.find((c) => c.conditions === MEDIA.motionOK);
 
-  const HERO =
-    '<section id="inicio"><div data-hero-text></div><img data-hero-image alt=""></section>';
+  const HERO = `<div data-hero-zoom>
+    <section id="inicio"><div data-hero-text></div><div data-hero-frame></div></section>
+    <div data-hero-spacer></div>
+  </div>`;
 
-  it('si la página ya carga con scroll (p. ej. /#cita), monta la salida del hero de inmediato', () => {
+  it('si la página ya carga con scroll (p. ej. /#cita), monta la transición del hero de inmediato', () => {
     document.body.innerHTML = HERO;
     Object.defineProperty(window, 'scrollY', { value: 600, configurable: true });
     const fake = createFakeGsap();

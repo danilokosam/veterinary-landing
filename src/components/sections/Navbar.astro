@@ -2,73 +2,117 @@
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import { clinic } from '@/data/clinic';
-import { navigation, primaryCta } from '@/data/navigation';
+import { chatCta, navigation, primaryCta } from '@/data/navigation';
+
+/*
+ * Tonos por sección (data-nav-theme del <header>): dark (por defecto) | coral | light.
+ * Nunca texto blanco sobre coral-500 (CLAUDE.md §7): en el tono coral el texto es pine-950.
+ * Las clases van escritas completas: Tailwind no detecta clases montadas por concatenación.
+ */
+/** Pastilla translúcida (Menú, Escríbenos). */
+const pill =
+  'transition-colors duration-300 ease-power2-out bg-cream-50/10 text-cream-50 ring-1 ring-cream-50/15 ring-inset hover:bg-cream-50/20 group-data-[nav-theme=coral]/nav:bg-pine-950/10 group-data-[nav-theme=coral]/nav:text-pine-950 group-data-[nav-theme=coral]/nav:ring-pine-950/20 group-data-[nav-theme=coral]/nav:hover:bg-pine-950/15 group-data-[nav-theme=light]/nav:bg-ink/5 group-data-[nav-theme=light]/nav:text-ink group-data-[nav-theme=light]/nav:ring-ink/10 group-data-[nav-theme=light]/nav:hover:bg-ink/10';
+/** Círculo macizo de icono dentro de las pastillas. */
+const dot =
+  'transition-colors duration-300 ease-power2-out grid place-items-center rounded-full bg-cream-50 text-pine-950 group-data-[nav-theme=coral]/nav:bg-pine-950 group-data-[nav-theme=coral]/nav:text-cream-50 group-data-[nav-theme=light]/nav:bg-ink group-data-[nav-theme=light]/nav:text-cream-50';
+const backdrop =
+  'transition-colors duration-300 ease-power2-out border-pine-200/10 bg-pine-950/90 group-data-[nav-theme=coral]/nav:border-pine-950/10 group-data-[nav-theme=coral]/nav:bg-coral-500/95 group-data-[nav-theme=light]/nav:border-ink/10 group-data-[nav-theme=light]/nav:bg-cream-50/90';
+const place =
+  'transition-colors duration-300 ease-power2-out text-pine-100 group-data-[nav-theme=coral]/nav:text-pine-950 group-data-[nav-theme=light]/nav:text-muted';
+const logo =
+  'transition-[rotate,background-color,color] duration-300 ease-power3-out bg-coral-500 text-pine-950 group-data-[nav-theme=coral]/nav:bg-pine-950 group-data-[nav-theme=coral]/nav:text-coral-500';
 ---
 
 <!--
-  Nav fijo que adopta el tono de la sección que tiene debajo (data-nav-theme: dark | coral | light),
-  con transición de color de 0,3 s. Lo sincroniza src/lib/dom/nav-theme.ts. Nunca texto blanco
-  sobre coral-500 (CLAUDE.md §7): en el tono coral el texto es pine-950.
+  Nav fijo (diseño de la referencia): Menú + ubicación y hora a la izquierda, logo centrado,
+  Escríbenos (WhatsApp) y Pedir cita a la derecha. Adopta el tono de la sección que tiene
+  debajo (src/lib/dom/nav-theme.ts) con transición de color de 0,3 s. Los enlaces de sección
+  viven en el menú (Popover API) en todos los tamaños.
 -->
 <header class="group/nav fixed inset-x-0 top-0 z-30 isolate" data-nav data-nav-theme="dark">
   <div
     aria-hidden="true"
-    class="absolute inset-0 -z-10 border-b border-pine-200/10 bg-pine-950/90 backdrop-blur-md transition-colors duration-300 ease-power2-out group-data-[nav-theme=coral]/nav:border-pine-950/10 group-data-[nav-theme=coral]/nav:bg-coral-500/95 group-data-[nav-theme=light]/nav:border-ink/10 group-data-[nav-theme=light]/nav:bg-cream-50/90"
+    class:list={['absolute inset-0 -z-10 border-b backdrop-blur-md', backdrop]}
   ></div>
-  <div class="container-page flex h-20 items-center justify-between gap-6">
-    <a
-      href="#inicio"
-      class="flex items-center gap-2.5 text-cream-50 transition-colors duration-300 ease-power2-out group-data-[nav-theme=coral]/nav:text-pine-950 group-data-[nav-theme=light]/nav:text-ink"
-      aria-label={`${clinic.name}, inicio`}
-    >
-      <span class="grid size-10 place-items-center rounded-xl bg-coral-500 text-pine-950 transition-colors duration-300 ease-power2-out group-data-[nav-theme=coral]/nav:bg-pine-950 group-data-[nav-theme=coral]/nav:text-coral-500">
-        <Icon name="paw" size={22} />
-      </span>
-      <span class="font-display text-xl font-extrabold tracking-tight">{clinic.shortName}</span>
-    </a>
-
-    <nav aria-label="Principal" class="hidden lg:block">
-      <ul class="flex items-center gap-8 text-[0.95rem] font-semibold text-pine-100 transition-colors duration-300 ease-power2-out group-data-[nav-theme=coral]/nav:text-pine-950 group-data-[nav-theme=light]/nav:text-ink">
-        {navigation.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class="relative transition-colors hover:text-coral-400 group-data-[nav-theme=coral]/nav:hover:text-pine-950 group-data-[nav-theme=light]/nav:hover:text-coral-700 after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-power3-out motion-safe:hover:after:scale-x-100"
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <div class="flex items-center gap-2">
-      <!-- Píldora que contrasta con el fondo: clara sobre oscuro, oscura sobre coral y crema. -->
-      <Button
-        href={primaryCta.href}
-        variant="dark"
-        size="sm"
-        class="hidden sm:inline-flex group-data-[nav-theme=dark]/nav:bg-cream-50 group-data-[nav-theme=dark]/nav:text-pine-950 group-data-[nav-theme=dark]/nav:hover:bg-pine-100 group-data-[nav-theme=coral]/nav:bg-pine-950"
-      >
-        {primaryCta.label}
-      </Button>
+  <div class="container-page relative flex h-20 items-center justify-between gap-3">
+    <div class="flex items-center gap-4">
       <!-- Popover API nativa: abre/cierra, Esc y "light dismiss" sin JS. -->
       <button
         type="button"
-        popovertarget="menu-movil"
-        aria-controls="menu-movil"
+        popovertarget="menu-principal"
+        aria-controls="menu-principal"
         aria-expanded="false"
         aria-label="Abrir menú"
         data-menu-toggle
-        class="grid size-11 place-items-center rounded-full text-cream-50 ring-1 ring-pine-200/30 transition-colors duration-300 ease-power2-out ring-inset hover:bg-pine-800 group-data-[nav-theme=coral]/nav:text-pine-950 group-data-[nav-theme=coral]/nav:ring-pine-950/30 group-data-[nav-theme=coral]/nav:hover:bg-coral-400 group-data-[nav-theme=light]/nav:text-ink group-data-[nav-theme=light]/nav:ring-ink/20 group-data-[nav-theme=light]/nav:hover:bg-cream-100 lg:hidden"
+        class={`flex h-11 items-center gap-2.5 rounded-full pr-4 pl-1 text-sm font-semibold ${pill}`}
       >
-        <Icon name="menu" size={22} />
+        <span class={`size-9 ${dot}`}>
+          <Icon name="menu" size={18} />
+        </span>
+        Menú
       </button>
+      <p class:list={['hidden items-center gap-2 text-sm font-medium md:flex', place]}>
+        <span aria-hidden="true">/</span>
+        {clinic.address.locality}
+        <span aria-hidden="true">·</span>
+        <time
+          data-clinic-clock
+          data-tz={clinic.timeZone}
+          class="inline-block min-w-[5ch] tabular-nums"
+          aria-label={`Hora en ${clinic.address.locality}`}
+        >
+          --:--
+        </time>
+      </p>
+    </div>
+
+    <a
+      href="#inicio"
+      class="absolute top-1/2 left-1/2 -translate-1/2"
+      aria-label={`${clinic.name}, inicio`}
+    >
+      <span
+        class:list={[
+          'grid size-11 place-items-center rounded-2xl motion-safe:hover:-rotate-12',
+          logo,
+        ]}
+      >
+        <Icon name="paw" size={24} />
+      </span>
+    </a>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={chatCta.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group/chat hidden items-center gap-1.5 sm:flex"
+      >
+        <span class={`size-11 ${dot}`}>
+          <Icon name="whatsapp" size={18} />
+        </span>
+        <span
+          class={`flex h-11 items-center gap-3 rounded-full pr-1.5 pl-4 text-sm font-semibold ${pill}`}
+        >
+          {chatCta.label}
+          <span class="grid size-8 place-items-center rounded-full ring-1 ring-current/20 ring-inset transition-transform duration-200 ease-power2-out motion-safe:group-hover/chat:translate-x-0.5">
+            <Icon name="arrow-right" size={14} />
+          </span>
+        </span>
+      </a>
+      <!-- CTA principal: coral; sobre la franja coral pasa a oscuro para no fundirse. -->
+      <Button
+        href={primaryCta.href}
+        size="sm"
+        class="h-11 px-5 group-data-[nav-theme=coral]/nav:bg-pine-950 group-data-[nav-theme=coral]/nav:text-cream-50 group-data-[nav-theme=coral]/nav:shadow-none group-data-[nav-theme=coral]/nav:hover:bg-pine-900"
+      >
+        {primaryCta.label}
+      </Button>
     </div>
   </div>
 
   <div
-    id="menu-movil"
+    id="menu-principal"
     popover
     data-menu
     class="m-0 h-dvh max-h-none w-full max-w-none bg-pine-950 p-0 text-cream-50 backdrop:bg-pine-950/60"
@@ -77,7 +121,7 @@ import { navigation, primaryCta } from '@/data/navigation';
       <span class="font-display text-xl font-extrabold">{clinic.shortName}</span>
       <button
         type="button"
-        popovertarget="menu-movil"
+        popovertarget="menu-principal"
         popovertargetaction="hide"
         aria-label="Cerrar menú"
         class="grid size-11 place-items-center rounded-full ring-1 ring-pine-200/30 ring-inset hover:bg-pine-800"
@@ -85,14 +129,14 @@ import { navigation, primaryCta } from '@/data/navigation';
         <Icon name="close" size={22} />
       </button>
     </div>
-    <nav aria-label="Menú móvil" class="container-page pt-6">
-      <ul class="flex flex-col gap-1">
+    <nav aria-label="Principal" class="container-page pt-6">
+      <ul class="flex flex-col gap-1 lg:max-w-3xl">
         {[...navigation, primaryCta].map((item) => (
           <li>
             <a
               href={item.href}
               data-menu-link
-              class="block border-b border-pine-800 py-4 font-display text-2xl font-bold hover:text-coral-400"
+              class="block border-b border-pine-800 py-4 font-display text-2xl font-bold hover:text-coral-400 lg:text-5xl"
             >
               {item.label}
             </a>
@@ -107,8 +151,14 @@ import { navigation, primaryCta } from '@/data/navigation';
   // El nav toma el tono de la sección que tiene debajo (IntersectionObserver, sin escuchar scroll).
   import { watchNavTheme } from '@/lib/dom/nav-theme';
 
+  import { startClinicClock } from '@/lib/dom/clinic-clock';
+
   const header = document.querySelector<HTMLElement>('[data-nav]');
   if (header) watchNavTheme(document, window, header);
+
+  // Reloj "Madrid · 16:28" con la hora de la clínica (un temporizador por minuto).
+  const clock = document.querySelector<HTMLTimeElement>('[data-clinic-clock]');
+  if (clock) startClinicClock(clock, window);
 
   // Mejora progresiva mínima: sincroniza aria-expanded y cierra el menú al elegir un enlace.
   const menu = document.querySelector<HTMLElement>('[data-menu]');

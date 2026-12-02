@@ -42,7 +42,7 @@ describe('estilo "landing cuidada" (Awwwards / Lapa Ninja)', () => {
     expect(MOTION.pop).toMatchObject({ scale: 0.94, ease: 'power3.out' });
     expect(MOTION.words).toMatchObject({ duration: 0.6, stagger: 0.04 });
     expect(MOTION.mediaZoom).toMatchObject({ scale: 1.08, duration: 0.7 });
-    expect(MOTION.hero).toMatchObject({ imageScale: 1.06, textY: -40, textOpacity: 0.6 });
+    expect(MOTION.heroZoom).toMatchObject({ frameScale: 1.12, pinViewport: 0.9 });
     expect(MOTION.parallax.amplitude).toBe(80);
     expect(MOTION.pointer.max).toBe(6);
     expect(MOTION.marquee).toMatchObject({ xPercent: -25, scrub: 0.5 });

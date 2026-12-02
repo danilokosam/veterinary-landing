@@ -93,27 +93,7 @@ export function animateScrollProgress(gsap: GsapLike, bar: HTMLElement): void {
 }
 
 /**
- * Salida cinematográfica del hero. Usa `to` (parte del estado natural) y `register` solo la
- * monta tras el primer scroll: durante la carga el hero no recibe ni un estilo (LCP intacto).
- */
-export function animateHeroScroll(gsap: GsapLike, hero: HTMLElement): void {
-  const { scrub, imageScale, textY, textOpacity, decorAmplitude } = MOTION.hero;
-  const st = () => scrubbed(hero, 'top top', 'bottom top', scrub);
-
-  const text = hero.querySelector('[data-hero-text]');
-  if (text) gsap.to(text, { y: textY, opacity: textOpacity, ease: 'none', scrollTrigger: st() });
-
-  const image = hero.querySelector('[data-hero-image]');
-  if (image) gsap.to(image, { scale: imageScale, ease: 'none', scrollTrigger: st() });
-
-  for (const el of all(hero, '[data-decor]')) {
-    const speed = Number(el.dataset['parallaxSpeed'] ?? 0);
-    if (speed) gsap.to(el, { y: -speed * decorAmplitude, ease: 'none', scrollTrigger: st() });
-  }
-}
-
-/**
- * Transición del hero a Servicios (escritorio, ideas de los vídeos de referencia). Mientras el hero
+ * Transición del hero a Servicios (todas las pantallas, ideas de los vídeos de referencia). Mientras el hero
  * está fijo (sticky en CSS): el texto y los adornos se desvanecen, el perro se acerca un poco, una
  * patita coral crece desde el centro y una capa coral termina de cubrir la pantalla. Al soltarse
  * el hero, debajo ya está Servicios (coral): se entra sin corte. Como la salida móvil, `register`
@@ -122,28 +102,19 @@ export function animateHeroScroll(gsap: GsapLike, hero: HTMLElement): void {
 export function animateHeroZoom(gsap: GsapLike, hero: HTMLElement): void {
   const frame = hero.querySelector('[data-hero-frame]');
   if (!frame) return;
-  const {
-    scrub,
-    pinViewport,
-    textY,
-    fadeEnd,
-    frameScale,
-    pawStart,
-    pawFrom,
-    pawFade,
-    coverStart,
-    coralAt,
-  } = MOTION.heroZoom;
+  const { scrub, textY, fadeEnd, frameScale, pawStart, pawFrom, pawFade, coverStart, coralAt } =
+    MOTION.heroZoom;
   const nav = document.querySelector<HTMLElement>('[data-nav]');
 
-  // Disparador: el envoltorio, que no es sticky. El hero, ya pegado arriba tras el primer
-  // scroll, daría un inicio desplazado y la transición no arrancaría.
-  const trigger = hero.closest('[data-hero-zoom]') ?? hero;
+  // Disparador: el separador que sigue al hero (no es sticky; medir el hero, ya pegado, daría
+  // posiciones desplazadas). Mientras lo recorres, el hero está fijo con su final a la vista.
+  const spacer = hero.closest('[data-hero-zoom]')?.querySelector('[data-hero-spacer]');
+  if (!spacer) return;
   const tl = gsap.timeline({
     scrollTrigger: {
-      trigger,
-      start: 'top top',
-      end: () => `+=${pinViewport * window.innerHeight}`,
+      trigger: spacer,
+      start: 'top bottom',
+      end: 'bottom bottom',
       scrub,
       invalidateOnRefresh: true,
       // Con la pantalla ya en coral, el nav adopta el tono de Servicios (y vuelve al subir).
@@ -156,10 +127,9 @@ export function animateHeroZoom(gsap: GsapLike, hero: HTMLElement): void {
 
   const text = hero.querySelector('[data-hero-text]');
   if (text) tl.to(text, { opacity: 0, y: textY, ease: 'none', duration: fadeEnd }, 0);
-  for (const selector of ['[data-decor-layer]', '[data-hero-badge]', '[data-hero-bottom]']) {
-    const el = hero.querySelector(selector);
-    if (el) tl.to(el, { opacity: 0, ease: 'none', duration: fadeEnd }, 0);
-  }
+  // Adornos y bloques secundarios (palabra gigante, etiquetas, tarjeta…): [data-hero-fade].
+  const faded = all(hero, '[data-decor-layer], [data-hero-fade]');
+  if (faded.length) tl.to(faded, { opacity: 0, ease: 'none', duration: fadeEnd }, 0);
   tl.to(frame, { scale: frameScale, ease: 'none', duration: 0.6 }, 0);
 
   const paw = hero.querySelector('[data-hero-paw]');

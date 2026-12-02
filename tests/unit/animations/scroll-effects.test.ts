@@ -4,7 +4,6 @@ import { MOTION } from '@/lib/animations/config';
 import { assertGpuSafe } from '@/lib/animations/guards';
 import {
   animateHeadings,
-  animateHeroScroll,
   animateHighlights,
   animateManifesto,
   animateMarquee,
@@ -58,26 +57,6 @@ describe('efectos de scroll "de gran marca"', () => {
       ease: 'none',
       scrollTrigger: { start: 'top top', end: 'bottom bottom', scrub: true },
     });
-  });
-
-  it('salida del hero: zoom de la foto, texto que sube y decoración en parallax (scrub)', () => {
-    animateHeroScroll(gsapOf(fake), el('#inicio'));
-    const byTarget = (selector: string) => fake.calls.find((c) => c.targets[0]?.matches(selector));
-
-    expect(byTarget('[data-hero-image]')?.vars).toMatchObject({ scale: expect.any(Number) });
-    const text = byTarget('[data-hero-text]')?.vars;
-    expect(text).toMatchObject({ y: expect.any(Number) });
-    // Nunca desaparece del todo: sigue siendo legible mientras sale.
-    expect(Number(text?.['opacity'])).toBeGreaterThan(0);
-    expect(byTarget('[data-decor]')).toBeDefined();
-
-    for (const call of fake.calls) {
-      expect(call.method).toBe('to'); // parte del estado natural: nada se oculta de antemano
-      expect(call.vars).toMatchObject({
-        ease: 'none',
-        scrollTrigger: { scrub: expect.anything() },
-      });
-    }
   });
 
   it('titulares: palabras que suben desde una máscara, solo bajo el fold', () => {
@@ -151,7 +130,6 @@ describe('efectos de scroll "de gran marca"', () => {
     stubRectTop(5000);
     const gsap = gsapOf(fake);
     animateScrollProgress(gsap, el('[data-scroll-progress]'));
-    animateHeroScroll(gsap, el('#inicio'));
     animateHeadings(gsap, document);
     animateHighlights(gsap, el('#servicios'));
     animateStepsProgress(gsap, el('#como-funciona'));

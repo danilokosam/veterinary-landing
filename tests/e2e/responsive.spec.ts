@@ -21,15 +21,16 @@ test.describe('responsive', () => {
       await expect(page.locator('#inicio h1')).toBeInViewport();
       await expect(page.getByRole('link', { name: 'Pedir cita por WhatsApp' })).toBeVisible();
 
-      const desktopNav = page.getByRole('navigation', { name: 'Principal' });
-      const menuButton = page.getByRole('button', { name: 'Abrir menú' });
-      if (width >= 1024) {
-        await expect(desktopNav).toBeVisible();
-        await expect(menuButton).toBeHidden();
-      } else {
-        await expect(desktopNav).toBeHidden();
-        await expect(menuButton).toBeVisible();
-      }
+      // Barra de la referencia: Menú siempre; Escríbenos (WhatsApp) desde 640 px; Pedir cita siempre.
+      await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeVisible();
+      await expect(
+        page.getByRole('banner').getByRole('link', { name: 'Pedir cita' }),
+      ).toBeVisible();
+      const chat = page.getByRole('banner').getByRole('link', { name: /Escríbenos/ });
+      if (width >= 640) await expect(chat).toBeVisible();
+      else await expect(chat).toBeHidden();
+      // Los enlaces de sección viven en el menú desplegable.
+      await expect(page.getByRole('navigation', { name: 'Principal' })).toBeHidden();
     });
   }
 });

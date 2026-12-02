@@ -3,7 +3,7 @@ import { Picture } from 'astro:assets';
 import { resolveImage } from '@/assets/images';
 
 interface Props {
-  /** Clave del registro de imágenes (`src/assets/images/<clave>.jpg`). */
+  /** Clave del registro de imágenes (`src/assets/images/<clave>.jpg|png`). */
   image: string;
   alt: string;
   /** Atributo `sizes` real del layout: imprescindible para que el navegador elija bien. */
@@ -22,6 +22,8 @@ const src = resolveImage(image);
 const usableWidths = [...new Set([...widths.filter((w) => w < src.width), src.width])].sort(
   (a, b) => a - b,
 );
+// Un PNG (recorte con transparencia) mantiene PNG de respaldo: en JPG el fondo saldría opaco.
+const fallbackFormat = src.format === 'png' ? 'png' : 'jpg';
 const priorityAttrs = priority
   ? ({ loading: 'eager', fetchpriority: 'high' } as const)
   : ({ loading: 'lazy' } as const);
@@ -33,7 +35,7 @@ const priorityAttrs = priority
   sizes={sizes}
   widths={usableWidths}
   formats={['avif', 'webp']}
-  fallbackFormat="jpg"
+  fallbackFormat={fallbackFormat}
   quality={60}
   decoding="async"
   class={className}

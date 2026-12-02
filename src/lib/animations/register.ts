@@ -5,7 +5,6 @@ import {
   animateFormEntrance,
   animateHeadings,
   animateHeroPointer,
-  animateHeroScroll,
   animateHeroZoom,
   animateHighlights,
   animateManifesto,
@@ -43,6 +42,11 @@ export interface RegisterOptions {
 }
 
 type Context = { revert(): void };
+
+/** El hero (sticky) dentro del ancla #inicio; en páginas o tests sin envoltorio, #inicio. */
+const heroOf = (root: Document) =>
+  root.querySelector<HTMLElement>('[data-hero-sticky]') ??
+  root.querySelector<HTMLElement>('#inicio');
 
 /**
  * Monta la animación del hero en el primer scroll del usuario (o ya, si la página cargó con
@@ -86,28 +90,24 @@ export function registerAnimations(
     jobs.push(() => contexts.push(gsap.context(() => animateHeadings(gsap, root), root)));
     const cancel = schedule(jobs, onReady);
 
+    // Transición del hero a Servicios (patita), en todas las pantallas, tras el primer scroll.
+    const hero = heroOf(root);
+    const stopHero = hero ? onFirstScroll(gsap, hero, animateHeroZoom) : () => {};
+
     return () => {
       cancel();
       for (const context of contexts) context.revert();
+      stopHero();
     };
   });
-
-  const hero = root.querySelector<HTMLElement>('#inicio');
 
   mm.add(MEDIA.motionOKDesktop, () => {
     const steps = root.querySelector<HTMLElement>('#como-funciona');
     if (steps) gsap.context(() => animateStepsProgress(gsap, steps), steps);
-    // Escritorio: acercamiento de la foto hasta llenar la pantalla (hero fijo con sticky).
-    return hero ? onFirstScroll(gsap, hero, animateHeroZoom) : undefined;
   });
 
-  // Móvil y tableta: la foto va debajo del texto; se mantiene la salida suave.
-  mm.add(MEDIA.motionOKMobile, () =>
-    hero ? onFirstScroll(gsap, hero, animateHeroScroll) : undefined,
-  );
-
   mm.add(MEDIA.motionOKPointer, () => {
-    const hero = root.querySelector<HTMLElement>('#inicio');
+    const hero = heroOf(root);
     return hero ? animateHeroPointer(gsap, hero) : undefined;
   });
 

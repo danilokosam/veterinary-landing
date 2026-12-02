@@ -84,6 +84,15 @@ export const ClinicSchema = z.object({
     z.object({ network: z.enum(SOCIAL_NETWORKS), url: z.url({ protocol: /^https$/ }) }),
   ),
   foundedYear: z.number().int().min(1900).max(2100),
+  /** Zona horaria IANA de la clínica (reloj del nav). Se valida con Intl. */
+  timeZone: z.string().refine((tz) => {
+    try {
+      new Intl.DateTimeFormat('es-ES', { timeZone: tz });
+      return true;
+    } catch {
+      return false;
+    }
+  }, 'Zona horaria IANA no válida'),
 });
 
 /* ───────────── Secciones ───────────── */
@@ -182,8 +191,12 @@ export const PageContentSchema = z.object({
     primaryCta: LinkSchema,
     secondaryCta: LinkSchema,
     trust: z.array(z.object({ value: nonEmpty(12), label: nonEmpty(40) })).max(3),
-    bottomTitle: nonEmpty(80),
-    bottomCta: LinkSchema,
+    /** Enlace bajo el texto de la derecha ("¿Cómo podemos ayudarte?"). */
+    helpCta: LinkSchema,
+    /** Pista de scroll junto al titular. */
+    scrollHint: nonEmpty(20),
+    /** Tarjeta de guardia de la derecha. */
+    card: z.object({ title: nonEmpty(40), text: nonEmpty(120), cta: LinkSchema }),
     image: imageKey,
     imageAlt: nonEmpty(140),
   }),

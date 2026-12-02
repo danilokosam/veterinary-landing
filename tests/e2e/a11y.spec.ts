@@ -13,8 +13,6 @@ async function scan(page: Page, include?: string) {
   );
 }
 
-const isMobile = (name: string) => name.startsWith('mobile');
-
 // DOM estable (sin animaciones a medias) para que axe mida contrastes reales.
 test.use({ reducedMotion: 'reduce' });
 
@@ -32,12 +30,11 @@ test.describe('accesibilidad (axe-core, WCAG 2.2 AA)', () => {
     expect(await scan(page, '#cita')).toEqual([]);
   });
 
-  test('móvil: el menú abierto no tiene violaciones', async ({ page }, testInfo) => {
-    test.skip(!isMobile(testInfo.project.name), 'solo móvil');
+  test('el menú abierto no tiene violaciones', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Abrir menú' }).click();
-    await expect(page.getByRole('navigation', { name: 'Menú móvil' })).toBeVisible();
-    expect(await scan(page, '#menu-movil')).toEqual([]);
+    await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+    expect(await scan(page, '#menu-principal')).toEqual([]);
   });
 });
 

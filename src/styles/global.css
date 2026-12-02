@@ -3,7 +3,7 @@
 /*
  * Fuente self-hosted (subset latin, eje wght): Nunito, sans redondeada para titulares (900) y
  * texto. Se precarga en BaseLayout (titular del hero). "Nunito Fallback" usa size-adjust y
- * ascent/descent calculados con fontkit frente a Arial para que el swap no provoque CLS.
+ * ascent/descent frente a Arial (normal, Bold y Black según el peso) para que el swap no provoque CLS.
  */
 @font-face {
   font-family: 'Nunito Variable';
@@ -17,12 +17,38 @@
     U+2022, U+2026, U+20AC, U+2122, U+2190-2193, U+2605;
 }
 
+/*
+ * Respaldo métrico por grupo de pesos: Nunito Black es mucho más estrecha que una Arial con
+ * negrita simulada, y el titular saltaba al llegar la fuente (CLS). Anchos medidos en el
+ * navegador con un texto de muestra de la página (Nunito ÷ Arial del mismo grupo).
+ */
 @font-face {
   font-family: 'Nunito Fallback';
-  src: local('Arial');
-  size-adjust: 97.8%;
-  ascent-override: 103.37%;
-  descent-override: 36.09%;
+  src: local('Arial'), local('ArialMT');
+  font-weight: 100 549;
+  size-adjust: 100.44%;
+  ascent-override: 100.66%;
+  descent-override: 35.15%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Nunito Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 550 749;
+  size-adjust: 96.13%;
+  ascent-override: 105.17%;
+  descent-override: 36.72%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Nunito Fallback';
+  src: local('Arial Black'), local('Arial-Black');
+  font-weight: 750 1000;
+  size-adjust: 87%;
+  ascent-override: 116.21%;
+  descent-override: 40.57%;
   line-gap-override: 0%;
 }
 
@@ -71,6 +97,11 @@
   --text-display--line-height: 1.05;
   --text-section: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
   --text-section--line-height: 1.15;
+  /* Hero: palabra gigante detrás de la foto y titular compacto de escritorio. */
+  --text-hero-word: clamp(5.5rem, 0.5rem + 15vw, 15rem);
+  --text-hero-word--line-height: 0.85;
+  --text-hero-title: clamp(2.5rem, 1rem + 2.6vw, 3.75rem);
+  --text-hero-title--line-height: 1.02;
   /* Palabras gigantes del manifiesto: "Acompañamos" cabe entera desde 320 px. */
   --text-manifesto: clamp(2.25rem, 0.5rem + 10vw, 9.5rem);
   --text-manifesto--line-height: 0.95;

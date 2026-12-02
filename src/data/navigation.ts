@@ -1,3 +1,5 @@
+import { buildWhatsAppUrl } from '@/lib/whatsapp/url';
+import { clinic } from './clinic';
 import { NavigationSchema } from './schemas';
 
 /** Ids de las secciones de la landing (anclas). Fuente de verdad para navegación y tests. */
@@ -22,3 +24,9 @@ export const navigation = NavigationSchema.parse([
 
 /** CTA principal de la navbar (destino: formulario). */
 export const primaryCta = { label: 'Pedir cita', href: '#cita' } as const;
+
+/** CTA secundario de la navbar: conversación directa por WhatsApp (KPI secundario). */
+export const chatCta = {
+  label: 'Escríbenos',
+  href: buildWhatsAppUrl(clinic.whatsapp, `¡Hola, ${clinic.shortName}! Quería hacer una consulta.`),
+} as const;

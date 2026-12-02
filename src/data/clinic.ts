@@ -46,4 +46,5 @@ export const clinic = ClinicSchema.parse({
     { network: 'tiktok', url: 'https://www.tiktok.com/@huellaviva.example' },
   ],
   foundedYear: 2012,
+  timeZone: 'Europe/Madrid',
 });

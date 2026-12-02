@@ -9,8 +9,6 @@ export const MEDIA = {
   reduce: '(prefers-reduced-motion: reduce)',
   /** Efectos que solo tienen sentido con el layout de escritorio (4 columnas). */
   motionOKDesktop: '(prefers-reduced-motion: no-preference) and (min-width: 1024px)',
-  /** Complementaria de la anterior (móvil y tableta). */
-  motionOKMobile: '(prefers-reduced-motion: no-preference) and (max-width: 1023.98px)',
   /** Efectos que siguen al cursor: solo con ratón o trackpad (no en táctil). */
   motionOKPointer: '(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)',
 } as const;
@@ -107,11 +105,9 @@ export const MOTION = {
   },
   /** Seguimiento del cursor de la decoración del hero (quickTo). */
   pointer: { max: 6, duration: 0.6, ease: 'power3.out' },
-  /** Salida del hero al hacer scroll (solo tras el primer scroll del usuario). Sutil. */
-  hero: { scrub: 0.5, imageScale: 1.06, textY: -40, textOpacity: 0.6, decorAmplitude: 100 },
   /**
-   * Transición del hero a Servicios (escritorio). El hero queda fijo (sticky, con un separador de
-   * `pinViewport` × 100vh en Hero.astro). El texto se desvanece; el perro se acerca solo un poco
+   * Transición del hero a Servicios (todas las pantallas). El hero queda fijo por abajo (sticky,
+   * con un separador de `pinViewport` × 100vh en Hero.astro). El texto se desvanece; el perro se acerca solo un poco
    * (`frameScale`, sin perder calidad). Una patita coral vectorial crece desde `pawFrom` hasta su
    * tamaño real y, al final, una capa coral (el fondo de Servicios) completa la pantalla. A partir
    * de `coralAt` el nav ya va en coral. Posiciones y duraciones, en fracciones del recorrido.
