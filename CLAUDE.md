@@ -228,7 +228,10 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
   desplegable con **Popover API** nativa en todos los tamaños; la hora la pinta
   `lib/dom/clinic-clock.ts` con `clinic.timeZone`), `Hero` (diseño de la referencia: brillo coral, palabra gigante "HUELLA" arriba, perro recortado
   delante y centrado, titular y botones abajo a la izquierda, texto y tarjeta de guardia abajo a la
-  derecha; en móvil se apila titular → perro → tarjeta), `FranjaDestacados`
+  derecha; en móvil se apila titular → "HUELLA" → perro → texto y tarjeta. La palabra mide
+  20vw (cabe desde 320 px), lleva sus etiquetas en una fila propia encima y el perro solo tapa su
+  parte baja; la columna móvil es `minmax(0,1fr)` para que nada la ensanche. Lo vigila un E2E que
+  mide el texto pintado con `Range` en 320–430 px), `FranjaDestacados`
   (scroll-snap en móvil, 4 columnas en desktop), `Manifiesto` (sin id ni entrada en el menú; palabras
   gigantes de `content.ts`, 3–5, una palabra de ≤ 12 letras por línea, tamaño `text-manifesto`
   para que "Acompañamos" quepa desde 320 px), `PasosAtencion`, `EquipoVeterinario`,

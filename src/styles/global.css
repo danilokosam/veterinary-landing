@@ -97,8 +97,8 @@
   --text-display--line-height: 1.05;
   --text-section: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
   --text-section--line-height: 1.15;
-  /* Hero: palabra gigante detrás de la foto y titular compacto de escritorio. */
-  --text-hero-word: clamp(5.5rem, 0.5rem + 15vw, 15rem);
+  /* Hero: palabra gigante detrás de la foto (20vw: cabe desde 320 px) y titular de escritorio. */
+  --text-hero-word: clamp(3.5rem, 20vw, 15rem);
   --text-hero-word--line-height: 0.85;
   --text-hero-title: clamp(2.5rem, 1rem + 2.6vw, 3.75rem);
   --text-hero-title--line-height: 1.02;

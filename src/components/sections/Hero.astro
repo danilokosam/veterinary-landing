@@ -67,23 +67,33 @@ const shapes: Shape[] = [
       class="absolute inset-0 -z-10 bg-[radial-gradient(34rem_30rem_at_50%_58%,var(--color-coral-600),transparent_72%)] opacity-70 lg:bg-[radial-gradient(40rem_34rem_at_50%_52%,var(--color-coral-600),transparent_70%)]"
     ></div>
 
-    <div class="container-page relative grid gap-12 pt-28 pb-12 lg:min-h-[inherit] lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:grid-rows-[auto_1fr] lg:items-end lg:gap-x-8 lg:gap-y-6 lg:pt-32 lg:pb-10">
-      <!-- Palabra gigante (decorativa): arriba, asoma a ambos lados de la foto, por detrás. -->
-      <p
-        aria-hidden="true"
+    <div class="container-page relative grid grid-cols-[minmax(0,1fr)] gap-12 pt-28 pb-12 lg:min-h-[inherit] lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:grid-rows-[auto_1fr] lg:items-end lg:gap-x-8 lg:gap-y-6 lg:pt-32 lg:pb-10">
+      <!--
+        Palabra gigante (decorativa) con sus etiquetas encima, en su propia fila: el perro solo la
+        tapa por el centro (escritorio) o por abajo (móvil). Escala con el ancho (20vw): cabe
+        siempre, también en 320 px, sin ensanchar la columna.
+      -->
+      <div
         data-hero-fade
-        class="pointer-events-none relative z-0 order-2 -mb-24 text-center font-display text-hero-word font-black tracking-tighter text-cream-50 select-none lg:order-none lg:col-start-1 lg:col-end-4 lg:row-start-1 lg:mb-0"
+        class="pointer-events-none relative z-0 order-2 min-w-0 text-center select-none lg:order-none lg:col-start-1 lg:col-end-4 lg:row-start-1"
       >
-        <span class="relative inline-block">
-          {giantWord}
-          <span class="absolute -top-4 left-[6%] font-sans text-xs font-semibold tracking-normal text-pine-100 sm:text-sm">
-            Desde {clinic.foundedYear}
-          </span>
-          <span class="absolute -top-4 right-[4%] font-sans text-xs font-semibold tracking-normal text-pine-100 sm:text-sm">
-            {hero.eyebrow}
-          </span>
-        </span>
-      </p>
+        <div class="inline-flex max-w-full flex-col">
+          <p
+            data-hero-labels
+            class="flex justify-between gap-3 px-[2%] text-[0.6875rem] leading-tight font-semibold text-pine-100 sm:text-sm"
+          >
+            <span>Desde {clinic.foundedYear}</span>
+            <span>{hero.eyebrow}</span>
+          </p>
+          <p
+            aria-hidden="true"
+            data-hero-word
+            class="mt-1 font-display text-hero-word font-black tracking-tighter text-cream-50"
+          >
+            {giantWord}
+          </p>
+        </div>
+      </div>
       <div
         class="relative z-20 order-1 max-w-md lg:order-none lg:col-start-1 lg:row-start-2"
         data-hero-text
@@ -142,7 +152,7 @@ const shapes: Shape[] = [
       </div>
 
       <div
-        class="relative z-10 order-3 mx-auto -mt-20 w-full max-w-sm sm:max-w-md lg:order-none lg:mt-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-end"
+        class="relative z-10 order-3 mx-auto -mt-[calc(3rem+6vw)] w-full max-w-sm sm:max-w-md lg:order-none lg:mt-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none lg:self-end"
         data-hero-visual
       >
         <div data-hero-frame class="relative z-10 aspect-[97/108]">
@@ -160,7 +170,7 @@ const shapes: Shape[] = [
       </div>
 
       <div
-        class="relative z-20 order-4 flex flex-col gap-6 lg:order-none lg:col-start-3 lg:row-start-2 lg:items-end lg:text-right"
+        class="relative z-20 order-4 -mt-20 flex flex-col gap-6 sm:-mt-24 lg:order-none lg:mt-0 lg:col-start-3 lg:row-start-2 lg:items-end lg:text-right"
         data-hero-fade
       >
         <div>

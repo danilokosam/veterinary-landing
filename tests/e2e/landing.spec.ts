@@ -168,30 +168,66 @@ test.describe('navegación', () => {
     await expect(clock).toHaveText(expected);
   });
 
-  test('el hero tiene la composición de la referencia: palabra gigante detrás del perro', async ({
+  test('escritorio: palabra gigante detrás del perro, que la tapa por el centro', async ({
     page,
   }, testInfo) => {
     test.skip(isMobile(testInfo.project.name), 'composición de escritorio');
     await page.goto('/');
-    const word = await page
-      .locator('#inicio [data-hero-fade][aria-hidden="true"]')
-      .first()
-      .boundingBox();
+    const word = await page.locator('[data-hero-word]').boundingBox();
     const dog = await page.locator('[data-hero-frame]').boundingBox();
     if (!word || !dog) throw new Error('falta la palabra o la foto');
-    // La foto se solapa con la palabra y queda centrada respecto a ella.
     expect(dog.y).toBeLessThan(word.y + word.height);
     expect(Math.abs(dog.x + dog.width / 2 - (word.x + word.width / 2))).toBeLessThan(24);
-    // La foto va por delante de la palabra.
     const zOf = (selector: string) =>
-      page
-        .locator(selector)
-        .first()
-        .evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
-    expect(await zOf('[data-hero-visual]')).toBeGreaterThan(
-      await zOf('#inicio [data-hero-fade][aria-hidden="true"]'),
-    );
+      page.locator(selector).evaluate((el) => Number(getComputedStyle(el).zIndex) || 0);
+    expect(await zOf('[data-hero-visual]')).toBeGreaterThan(await zOf('[data-hero-word]'));
   });
+
+  // Regresión: en 320–375 px la palabra gigante ensanchaba la columna y el hero se cortaba por la
+  // derecha (el overflow-hidden del hero lo ocultaba al test de responsive), y el perro la tapaba.
+  for (const width of [320, 360, 375, 390, 430]) {
+    test(`móvil ${width}px: todo el hero cabe y "HUELLA" se lee por encima del perro`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(!isMobile(testInfo.project.name), 'composición móvil');
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      // Se mide el texto pintado (Range), no las cajas: un texto puede salirse de su caja.
+      const boxes = await page.evaluate(() =>
+        [
+          '[data-hero-text]',
+          '[data-hero-labels]',
+          '[data-hero-word]',
+          '[data-hero-visual]',
+          '#inicio .rounded-3xl',
+        ].map((selector) => {
+          const el = document.querySelector(selector) as HTMLElement;
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const text = range.getBoundingClientRect();
+          const box = el.getBoundingClientRect();
+          return {
+            selector,
+            left: Math.min(text.left, box.left),
+            right: Math.max(text.right, box.right),
+          };
+        }),
+      );
+      for (const box of boxes) {
+        expect(box.left, box.selector).toBeGreaterThanOrEqual(0);
+        expect(box.right, box.selector).toBeLessThanOrEqual(width);
+      }
+      // La palabra se ve casi entera: el perro solo tapa su parte baja.
+      const word = await page.locator('[data-hero-word]').boundingBox();
+      const dog = await page.locator('[data-hero-frame]').boundingBox();
+      if (!word || !dog) throw new Error('falta la palabra o la foto');
+      expect((dog.y - word.y) / word.height).toBeGreaterThan(0.6);
+      expect(dog.y).toBeLessThan(word.y + word.height); // pero sí la toca, como en la referencia
+      // Las etiquetas van encima de la palabra, sin pisarla.
+      const labels = await page.locator('[data-hero-labels]').boundingBox();
+      expect((labels?.y ?? 0) + (labels?.height ?? 0)).toBeLessThanOrEqual(word.y + 4);
+    });
+  }
 
   test('tras saltar a #servicios, el nav es coral y no tapa el titular', async ({ page }) => {
     await page.goto('/#servicios');
