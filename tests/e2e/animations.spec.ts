@@ -38,6 +38,7 @@ test.describe('prefers-reduced-motion: reduce', () => {
       '[data-decor]',
       '[data-word]',
       '[data-marquee-track]',
+      '[data-manifesto-line]',
       '[data-team-item]',
       '[data-team-photo-frame]',
       '[data-star]',
@@ -251,6 +252,24 @@ test.describe('efectos de scroll de gran marca', () => {
     await expect
       .poll(() => matrixOf(page, '[data-marquee-track]'), { timeout: 3_000 })
       .not.toBe(still);
+  });
+
+  test('manifiesto: las palabras se cruzan en sentidos opuestos al hacer scroll', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    await page.locator('[data-manifesto]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    const lines = page.locator('[data-manifesto-line]');
+    const xOf = (i: number) =>
+      lines.nth(i).evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    const before = [await xOf(0), await xOf(1)];
+
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => xOf(0), { timeout: 3_000 }).toBeLessThan(before[0] ?? 0);
+    // La segunda palabra va en sentido contrario.
+    expect(await xOf(1)).toBeGreaterThan(before[1] ?? 0);
   });
 
   test('no hay animaciones infinitas en la página', async ({ page }) => {

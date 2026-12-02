@@ -155,6 +155,27 @@ export function animateMarquee(gsap: GsapLike, band: HTMLElement): void {
   );
 }
 
+/**
+ * Manifiesto cinético: palabras gigantes que se cruzan en sentidos opuestos con el scroll.
+ * `data-manifesto-line` lleva el sentido (1 → hacia la izquierda, -1 → hacia la derecha).
+ * El recorrido es simétrico: con la sección centrada, cada palabra está en su sitio del HTML.
+ */
+export function animateManifesto(gsap: GsapLike, section: HTMLElement): void {
+  const { xPercent, scrub } = MOTION.manifesto;
+  for (const line of all(section, '[data-manifesto-line]')) {
+    const dir = Number(line.dataset['manifestoLine']) < 0 ? -1 : 1;
+    gsap.fromTo(
+      line,
+      { xPercent: dir * xPercent },
+      {
+        xPercent: -dir * xPercent,
+        ease: 'none',
+        scrollTrigger: scrubbed(section, 'top bottom', 'bottom top', scrub),
+      },
+    );
+  }
+}
+
 /* ───────────── Micro-interacciones de entrada (once, ≤ 0,7 s) ───────────── */
 
 /** Equipo: marco de la foto que sube, foto de 1,06 a 1, texto escalonado y checks. */

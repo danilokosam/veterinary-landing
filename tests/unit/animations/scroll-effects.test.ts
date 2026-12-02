@@ -1,10 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MOTION } from '@/lib/animations/config';
 import { assertGpuSafe } from '@/lib/animations/guards';
 import {
   animateHeadings,
   animateHeroScroll,
   animateHighlights,
+  animateManifesto,
   animateMarquee,
   animateScrollProgress,
   animateStepsProgress,
@@ -28,6 +30,11 @@ const FIXTURE = `
     <div data-steps-progress></div>
   </section>
   <div data-marquee><div data-marquee-track></div></div>
+  <section data-manifesto>
+    <span data-manifesto-line="1">Miramos</span>
+    <span data-manifesto-line="-1">Escuchamos</span>
+    <span data-manifesto-line="1">Cuidamos</span>
+  </section>
 `;
 
 const el = (selector: string) => document.querySelector(selector) as HTMLElement;
@@ -115,6 +122,31 @@ describe('efectos de scroll "de gran marca"', () => {
     expect(fake.calls[0]?.vars).not.toHaveProperty('repeat');
   });
 
+  it('manifiesto: cada palabra cruza en sentido alterno, ligada al scroll y sin bucle', () => {
+    animateManifesto(gsapOf(fake), el('[data-manifesto]'));
+    expect(fake.calls).toHaveLength(3);
+    const { xPercent, scrub } = MOTION.manifesto;
+    fake.calls.forEach((call, index) => {
+      const dir = index % 2 === 0 ? 1 : -1;
+      expect(call.method).toBe('fromTo');
+      expect(call.targets[0]?.hasAttribute('data-manifesto-line')).toBe(true);
+      expect(call.fromVars).toMatchObject({ xPercent: dir * xPercent });
+      expect(call.vars).toMatchObject({
+        xPercent: -dir * xPercent,
+        ease: 'none',
+        scrollTrigger: { start: 'top bottom', end: 'bottom top', scrub },
+      });
+      expect(call.vars).not.toHaveProperty('repeat');
+    });
+  });
+
+  it('manifiesto: el punto medio del recorrido es la posición del HTML estático', () => {
+    animateManifesto(gsapOf(fake), el('[data-manifesto]'));
+    for (const call of fake.calls) {
+      expect(Number(call.fromVars?.['xPercent']) + Number(call.vars['xPercent'])).toBe(0);
+    }
+  });
+
   it('todos los efectos usan solo transform/opacity', () => {
     stubRectTop(5000);
     const gsap = gsapOf(fake);
@@ -124,6 +156,7 @@ describe('efectos de scroll "de gran marca"', () => {
     animateHighlights(gsap, el('#servicios'));
     animateStepsProgress(gsap, el('#como-funciona'));
     animateMarquee(gsap, el('[data-marquee]'));
+    animateManifesto(gsap, el('[data-manifesto]'));
     for (const call of fake.calls.filter((c) => c.method !== 'timeline')) {
       expect(() => assertGpuSafe(call.vars)).not.toThrow();
       if (call.fromVars) expect(() => assertGpuSafe(call.fromVars ?? {})).not.toThrow();

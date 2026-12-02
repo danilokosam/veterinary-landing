@@ -76,4 +76,22 @@ describe('datasets de la clínica', () => {
       expect(SECTION_IDS).toContain(href.slice(1));
     }
   });
+
+  it('el manifiesto son 3–5 palabras sueltas y cortas (caben a pantalla completa en 320 px)', () => {
+    const { lines } = pageContent.manifesto;
+    expect(lines.length).toBeGreaterThanOrEqual(3);
+    expect(lines.length).toBeLessThanOrEqual(5);
+    for (const line of lines) {
+      expect(line).toMatch(/^\S+$/);
+      expect(line.length).toBeLessThanOrEqual(12);
+    }
+  });
+
+  it('el esquema rechaza un manifiesto con frases en lugar de palabras', () => {
+    const bad = {
+      ...pageContent,
+      manifesto: { ...pageContent.manifesto, lines: ['Uno', 'Dos tres', 'Cuatro'] },
+    };
+    expect(PageContentSchema.safeParse(bad).success).toBe(false);
+  });
 });

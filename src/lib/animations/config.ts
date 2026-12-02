@@ -109,6 +109,11 @@ export const MOTION = {
   hero: { scrub: 0.5, imageScale: 1.06, textY: -40, textOpacity: 0.6, decorAmplitude: 100 },
   /** Marquee (opción A): desplazamiento ligado al scroll, sin bucle autónomo. */
   marquee: { xPercent: -25, scrub: 0.5 },
+  /**
+   * Manifiesto cinético: cada palabra gigante cruza en sentido alterno (±xPercent) mientras la
+   * sección atraviesa la pantalla. Simétrico: en el centro coincide con el HTML estático.
+   */
+  manifesto: { xPercent: 14, scrub: 0.5 },
   /** Parallax de la decoración del equipo. */
   parallax: { scrub: 0.5, amplitude: 80 },
 } as const;

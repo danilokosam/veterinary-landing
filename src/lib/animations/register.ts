@@ -7,6 +7,7 @@ import {
   animateHeroPointer,
   animateHeroScroll,
   animateHighlights,
+  animateManifesto,
   animateMarquee,
   animateReveals,
   animateScrollProgress,
@@ -30,6 +31,7 @@ const SECTIONS: [selector: string, animate: SectionAnimation][] = [
   ['#contacto', animateFooter],
   ['[data-scroll-progress]', animateScrollProgress],
   ['[data-marquee]', animateMarquee],
+  ['[data-manifesto]', animateManifesto],
 ];
 
 export interface RegisterOptions {

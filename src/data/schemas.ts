@@ -199,6 +199,12 @@ export const PageContentSchema = z.object({
     errorSummary: nonEmpty(120),
     privacyNote: nonEmpty(200),
   }),
+  /** Palabras gigantes del manifiesto: una por línea, sin espacios, que quepan en 320 px. */
+  manifesto: z.object({
+    eyebrow: nonEmpty(40),
+    lines: z.array(nonEmpty(12).regex(/^\S+$/, 'Una sola palabra por línea')).min(3).max(5),
+    text: nonEmpty(240),
+  }),
   marquee: z.array(nonEmpty(30)).min(4).max(10),
   footer: z.object({ about: nonEmpty(300) }),
 });

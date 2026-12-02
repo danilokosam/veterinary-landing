@@ -32,6 +32,11 @@ export const pageContent = PageContentSchema.parse({
     eyebrow: 'Servicios',
     title: 'Todo lo que tu mascota necesita, en un solo lugar',
   },
+  manifesto: {
+    eyebrow: 'Nuestra forma de cuidar',
+    lines: ['Miramos', 'Escuchamos', 'Cuidamos', 'Acompañamos'],
+    text: 'Cada consulta empieza escuchando, a ti y a tu mascota. Diagnosticamos sin prisas, te explicamos cada paso y seguimos a tu lado cuando volvéis a casa.',
+  },
   steps: {
     eyebrow: 'Cómo funciona',
     title: 'Cuatro pasos para cuidar a tu mascota',

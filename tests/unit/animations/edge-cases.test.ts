@@ -4,6 +4,7 @@ import { registerAnimations } from '@/lib/animations/register';
 import {
   animateHeroScroll,
   animateHighlights,
+  animateManifesto,
   animateMarquee,
   animateSteps,
   animateStepsProgress,
@@ -27,6 +28,7 @@ describe('casos límite: bloques incompletos no animan nada ni lanzan', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it.each([
+    ['manifiesto sin palabras', () => animateManifesto(gsapOf(fake), html('<section></section>'))],
     ['marquee sin pista', () => animateMarquee(gsapOf(fake), html('<div data-marquee></div>'))],
     [
       'pasos sin línea de progreso',

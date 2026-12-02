@@ -93,7 +93,7 @@ npm run icons               # regenera favicon PNG, apple-touch-icon, iconos 192
 │   │   ├── DeferredSections.astro  # renderizado progresivo de secciones (content-visibility)
 │   │   ├── ui/                # primitivos: Button, Icon, SectionHeading, ResponsiveImage,
 │   │   │                      #   FloatingShapes, ScrollProgress
-│   │   └── sections/          # Navbar, Hero, FranjaDestacados, PasosAtencion, BandaMarquee,
+│   │   └── sections/          # Navbar, Hero, FranjaDestacados, Manifiesto, PasosAtencion, BandaMarquee,
 │   │                          #   EquipoVeterinario, Testimonios, FormularioWhatsApp (+ .client.ts),
 │   │                          #   Footer, WhatsAppFlotante
 │   ├── data/                  # datos tipados + esquemas Zod (clínica, contenido, servicios…)
@@ -218,7 +218,9 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
   para no chocar con el `transform` de GSAP).
 - `sections/`: `Navbar` (**fijo**; toma el tono de la sección que tiene debajo, ver abajo; menú móvil
   con **Popover API** nativa), `Hero`, `FranjaDestacados`
-  (scroll-snap en móvil, 4 columnas en desktop), `PasosAtencion`, `EquipoVeterinario`,
+  (scroll-snap en móvil, 4 columnas en desktop), `Manifiesto` (sin id ni entrada en el menú; palabras
+  gigantes de `content.ts`, 3–5, una palabra de ≤ 12 letras por línea, tamaño `text-manifesto`
+  para que "Acompañamos" quepa desde 320 px), `PasosAtencion`, `EquipoVeterinario`,
   `Testimonios` (carrusel con scroll-snap y puntos), `FormularioWhatsApp` (+ `.client.ts`), `Footer`
   `WhatsAppFlotante` y `VolverArriba` (botón flotante centrado encima del de WhatsApp; visible
   cuando el hero sale de pantalla, con `IntersectionObserver`; transición de 0,3 s solo con
@@ -309,22 +311,24 @@ animaciones infinitas en la página.
    `[data-step-icon]` / `[data-step-line]` / `[data-step-number]`, `[data-decor][data-parallax-speed]`
    `[data-reveal]` (entrada genérica reutilizable en páginas futuras), `[data-split]` / `[data-word]`
    (titulares; los genera `SectionHeading`), `[data-hero-text]`, `[data-highlight-media]`,
-   `[data-steps-progress]`, `[data-marquee]` / `[data-marquee-track]` y `[data-scroll-progress]`.
+   `[data-steps-progress]`, `[data-marquee]` / `[data-marquee-track]`, `[data-manifesto]` /
+   `[data-manifesto-line="1|-1"]` (sentido del recorrido) y `[data-scroll-progress]`.
 7. **Coreografía** (`config.ts` + `sections.ts`; scroll con GSAP, hovers en CSS):
 
-   | Sección     | Micro-interacciones                                                                                                                                                                                                                                                                 |
-   | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | Global      | Barra de progreso de lectura (`scaleX`, scrub).                                                                                                                                                                                                                                     |
-   | Navbar      | Fijo; fondo, texto y CTA cambian de tono al pasar por cada sección (color, 0,3 s, CSS). Subrayado de los enlaces desde la izquierda (`scaleX`, 0,3 s, CSS). Menú móvil: enlaces escalonados (y 12→0, 0,35 s, stagger 40 ms, WAAPI). Botones: elevación de 2 px y empujón del icono. |
-   | Hero        | Nada en la carga. Un pulso único del punto de guardia (CSS, 0,6 s, una vez). Capa decorativa que sigue al cursor ±6 px (`quickTo`, 0,6 s, solo puntero fino). Salida sutil con scrub tras el primer scroll (foto 1,06, texto y −40, opacidad 0,6).                                  |
-   | Servicios   | Tarjetas: y 24→0 (0,6 s, stagger 0,08, `power3.out`). Foto: zoom-out 1,08→1 (0,7 s). Hover: foto 1,04 y texto −4 px (0,4 s, CSS).                                                                                                                                                   |
-   | Pasos       | Iconos y números: escala 0,94→1 (0,5 s, `power3.out`, sin rebote). Línea: `scaleX` (0,6 s). Texto: y 12 (0,45 s). Desktop: línea de progreso con scrub.                                                                                                                             |
-   | Marquee     | **Opción A:** se desplaza **solo mientras hay scroll** (`xPercent` 0→−25 con scrub 0,5) y se para cuando el usuario para. Sin bucle autónomo.                                                                                                                                       |
-   | Equipo      | Marco de la foto: y 32→0 (0,7 s) y foto de 1,06→1. Bio, credenciales y CTAs escalonados (y 12, 0,45 s); checks con escala 0,9→1. Parallax de la decoración (amplitud 80).                                                                                                           |
-   | Titulares   | Palabra a palabra desde la máscara (`yPercent` 110→0, 0,6 s, stagger 0,04).                                                                                                                                                                                                         |
-   | Testimonios | Bloque con y 24 (0,6 s). Estrellas: escala 0,8→1 (0,3 s, stagger 0,04). Al cambiar de opinión, la cita entra con opacidad e y 8 (0,4 s, WAAPI). Punto activo con escala 1,25.                                                                                                       |
-   | Formulario  | Tarjeta con y 24 (0,6 s). Beneficios: x −8→0 (0,45 s). Errores: `rise-in` (0,2 s, CSS). Éxito: `fade-up` (0,35 s, CSS). Sin "shake". Nunca `pointer-events: none`.                                                                                                                  |
-   | Footer      | Columnas escalonadas (y 24, 0,5 s). Hover de 2 px en redes y "Volver arriba".                                                                                                                                                                                                       |
+   | Sección     | Micro-interacciones                                                                                                                                                                                                                                                                   |
+   | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Global      | Barra de progreso de lectura (`scaleX`, scrub).                                                                                                                                                                                                                                       |
+   | Navbar      | Fijo; fondo, texto y CTA cambian de tono al pasar por cada sección (color, 0,3 s, CSS). Subrayado de los enlaces desde la izquierda (`scaleX`, 0,3 s, CSS). Menú móvil: enlaces escalonados (y 12→0, 0,35 s, stagger 40 ms, WAAPI). Botones: elevación de 2 px y empujón del icono.   |
+   | Hero        | Nada en la carga. Un pulso único del punto de guardia (CSS, 0,6 s, una vez). Capa decorativa que sigue al cursor ±6 px (`quickTo`, 0,6 s, solo puntero fino). Salida sutil con scrub tras el primer scroll (foto 1,06, texto y −40, opacidad 0,6).                                    |
+   | Servicios   | Tarjetas: y 24→0 (0,6 s, stagger 0,08, `power3.out`). Foto: zoom-out 1,08→1 (0,7 s). Hover: foto 1,04 y texto −4 px (0,4 s, CSS).                                                                                                                                                     |
+   | Pasos       | Iconos y números: escala 0,94→1 (0,5 s, `power3.out`, sin rebote). Línea: `scaleX` (0,6 s). Texto: y 12 (0,45 s). Desktop: línea de progreso con scrub.                                                                                                                               |
+   | Manifiesto  | Idea del vídeo de referencia ("WE / SEE / HEAR / TOUCH / FEEL"): cada palabra gigante cruza en sentido alterno (`xPercent` ±14, scrub 0,5) mientras la sección atraviesa la pantalla. Simétrico: con la sección centrada, todo está donde lo pone el HTML. Texto con `[data-reveal]`. |
+   | Marquee     | **Opción A:** se desplaza **solo mientras hay scroll** (`xPercent` 0→−25 con scrub 0,5) y se para cuando el usuario para. Sin bucle autónomo.                                                                                                                                         |
+   | Equipo      | Marco de la foto: y 32→0 (0,7 s) y foto de 1,06→1. Bio, credenciales y CTAs escalonados (y 12, 0,45 s); checks con escala 0,9→1. Parallax de la decoración (amplitud 80).                                                                                                             |
+   | Titulares   | Palabra a palabra desde la máscara (`yPercent` 110→0, 0,6 s, stagger 0,04).                                                                                                                                                                                                           |
+   | Testimonios | Bloque con y 24 (0,6 s). Estrellas: escala 0,8→1 (0,3 s, stagger 0,04). Al cambiar de opinión, la cita entra con opacidad e y 8 (0,4 s, WAAPI). Punto activo con escala 1,25.                                                                                                         |
+   | Formulario  | Tarjeta con y 24 (0,6 s). Beneficios: x −8→0 (0,45 s). Errores: `rise-in` (0,2 s, CSS). Éxito: `fade-up` (0,35 s, CSS). Sin "shake". Nunca `pointer-events: none`.                                                                                                                    |
+   | Footer      | Columnas escalonadas (y 24, 0,5 s). Hover de 2 px en redes y "Volver arriba".                                                                                                                                                                                                         |
 
    Las micro-animaciones que no dependen de GSAP (menú móvil y cambio de cita) usan **WAAPI** y
    comprueban `prefers-reduced-motion`; las de CSS usan `motion-safe:`.
@@ -466,38 +470,39 @@ falle antes.
 
 ## 13. Registro de decisiones (ADR breve)
 
-| Fecha      | Decisión                                       | Motivo                                                                                                                |
-| ---------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-01 | Astro 7 + Node 26 LTS                          | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`.                           |
-| 2026-12-01 | TypeScript 6, no 7                             | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                                                         |
-| 2026-12-01 | Tailwind v4 CSS-first                          | Tokens en `@theme`, sin archivo de configuración JS.                                                                  |
-| 2026-12-01 | E2E contra el build de producción              | Mide el HTML/JS real que recibe el usuario.                                                                           |
-| 2026-12-01 | E2E en el puerto 4322, sin reutilizar servidor | Con 4321 + `reuseExistingServer`, los tests corrían contra un `npm run dev` abierto.                                  |
-| 2026-12-01 | `zod/mini` en el esquema del formulario        | Es el único esquema que llega al cliente: 24 KB → 6,7 KB gzip, para cumplir el presupuesto de 60 KB.                  |
-| 2026-12-01 | GSAP inyectado en las funciones de sección     | Permite testear la coreografía y la regla GPU-only con un GSAP falso en Vitest + happy-dom.                           |
-| 2026-12-01 | Sin GSAP con movimiento reducido               | Además de `gsap.matchMedia`, el loader ni descarga el chunk: 0 KB para esos usuarios.                                 |
-| 2026-12-01 | Titulares divididos en build, sin SplitText    | Las palabras se generan en el HTML estático: 0 KB extra, sin reflow al dividir en el cliente.                         |
-| 2026-12-01 | Salida del hero montada tras el primer scroll  | Permite un efecto cinematográfico sin tocar el LCP ni escribir estilos en el hero durante la carga.                   |
-| 2026-12-01 | Paleta Pino & Coral                            | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                                                     |
-| 2026-12-01 | Sin frameworks de UI en cliente                | El JS mínimo se escribe con `<script>` de Astro en TS.                                                                |
-| 2026-12-01 | Sanitizar sin truncar                          | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.                             |
-| 2026-12-01 | Imágenes de datos por clave                    | Los datos se validan y testean en Node sin depender de `astro:assets`.                                                |
-| 2026-12-01 | Imagen OG generada con sharp                   | Provisional, coherente con la marca y regenerable con `npm run og:image`.                                             |
-| 2026-12-01 | Menú móvil con Popover API                     | Abre, cierra, Esc y light dismiss sin JS; un script mínimo sincroniza `aria-expanded`.                                |
-| 2026-12-01 | Controlador del formulario diferido            | Zod (~24 KB gzip) fuera del JS inicial; se precarga al acercarse al formulario.                                       |
-| 2026-12-01 | Fotos CC0 vía Openverse                        | Licencia libre verificable y descarga permitida; Unsplash bloquea las descargas automatizadas.                        |
-| 2026-12-01 | Botón flotante de WhatsApp                     | CTA persistente sin navbar sticky (menos JS y sin cambios de layout al hacer scroll).                                 |
-| 2026-12-01 | `content-visibility` + renderizado progresivo  | Mejor TBT y LCP sin romper anclas ni ScrollTrigger (sin render progresivo, ambos fallaban).                           |
-| 2026-12-01 | Presupuesto estático dentro de `npm run build` | Un exceso de peso se detecta antes de desplegar, no en producción.                                                    |
-| 2026-12-01 | Proyecto Playwright de rendimiento en serie    | La contención de CPU entre navegadores paralelos inflaba el TBT y daba falsos fallos.                                 |
-| 2026-12-01 | Scripts en TypeScript ejecutados por Node      | Node ≥ 22.18 elimina tipos de forma nativa: sin compilar ni `tsx`, y se testean con Vitest.                           |
-| 2026-12-01 | Coreografía "landing cuidada"                  | Petición del cliente: ≤ 0,7 s, power2/3.out, sin rebotes ni bucles; el marquee pasa a ir ligado al scroll (opción A). |
-| 2026-12-01 | Hovers en CSS y micro-animaciones con WAAPI    | Sin coste de JS ni dependencia de que GSAP haya cargado; siguen respetando el movimiento reducido.                    |
-| 2026-12-01 | URL del sitio desde el entorno del hosting     | Con el dominio de ejemplo fijo, og:image no existía y WhatsApp o Facebook no mostraban la imagen.                     |
-| 2026-12-01 | Volver arriba flotante sobre WhatsApp          | Petición del cliente: patrón clásico, siempre a mano, oculto mientras se ve el hero.                                  |
-| 2026-12-01 | Carruseles con `tabindex="0"` y nombre         | WCAG 2.1.1: las regiones con scroll deben ser alcanzables y desplazables con teclado (axe).                           |
-| 2026-12-02 | Nav fijo que cambia de tono por sección        | Petición del cliente (vídeo de referencia). IntersectionObserver con una línea de 1 px: sin escuchar `scroll`.        |
-| 2026-12-02 | Nunito en lugar de Fraunces + Inter            | Petición del cliente (misma fuente que el vídeo). Una sola fuente: −32 KB de fuentes y una petición menos.            |
+| Fecha      | Decisión                                       | Motivo                                                                                                                  |
+| ---------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | Astro 7 + Node 26 LTS                          | Se pasó de Astro 6 a 7 (con Node 26.14 vía nvm) para cerrar avisos críticos de `npm audit`.                             |
+| 2026-12-01 | TypeScript 6, no 7                             | `@astrojs/check` solo admite TS `^5 \|\| ^6`.                                                                           |
+| 2026-12-01 | Tailwind v4 CSS-first                          | Tokens en `@theme`, sin archivo de configuración JS.                                                                    |
+| 2026-12-01 | E2E contra el build de producción              | Mide el HTML/JS real que recibe el usuario.                                                                             |
+| 2026-12-01 | E2E en el puerto 4322, sin reutilizar servidor | Con 4321 + `reuseExistingServer`, los tests corrían contra un `npm run dev` abierto.                                    |
+| 2026-12-01 | `zod/mini` en el esquema del formulario        | Es el único esquema que llega al cliente: 24 KB → 6,7 KB gzip, para cumplir el presupuesto de 60 KB.                    |
+| 2026-12-01 | GSAP inyectado en las funciones de sección     | Permite testear la coreografía y la regla GPU-only con un GSAP falso en Vitest + happy-dom.                             |
+| 2026-12-01 | Sin GSAP con movimiento reducido               | Además de `gsap.matchMedia`, el loader ni descarga el chunk: 0 KB para esos usuarios.                                   |
+| 2026-12-01 | Titulares divididos en build, sin SplitText    | Las palabras se generan en el HTML estático: 0 KB extra, sin reflow al dividir en el cliente.                           |
+| 2026-12-01 | Salida del hero montada tras el primer scroll  | Permite un efecto cinematográfico sin tocar el LCP ni escribir estilos en el hero durante la carga.                     |
+| 2026-12-01 | Paleta Pino & Coral                            | Requisito: no reutilizar la paleta ámbar/marrón de la referencia.                                                       |
+| 2026-12-01 | Sin frameworks de UI en cliente                | El JS mínimo se escribe con `<script>` de Astro en TS.                                                                  |
+| 2026-12-01 | Sanitizar sin truncar                          | Truncar en silencio ocultaría el error al usuario: el esquema valida la longitud y avisa.                               |
+| 2026-12-01 | Imágenes de datos por clave                    | Los datos se validan y testean en Node sin depender de `astro:assets`.                                                  |
+| 2026-12-01 | Imagen OG generada con sharp                   | Provisional, coherente con la marca y regenerable con `npm run og:image`.                                               |
+| 2026-12-01 | Menú móvil con Popover API                     | Abre, cierra, Esc y light dismiss sin JS; un script mínimo sincroniza `aria-expanded`.                                  |
+| 2026-12-01 | Controlador del formulario diferido            | Zod (~24 KB gzip) fuera del JS inicial; se precarga al acercarse al formulario.                                         |
+| 2026-12-01 | Fotos CC0 vía Openverse                        | Licencia libre verificable y descarga permitida; Unsplash bloquea las descargas automatizadas.                          |
+| 2026-12-01 | Botón flotante de WhatsApp                     | CTA persistente sin navbar sticky (menos JS y sin cambios de layout al hacer scroll).                                   |
+| 2026-12-01 | `content-visibility` + renderizado progresivo  | Mejor TBT y LCP sin romper anclas ni ScrollTrigger (sin render progresivo, ambos fallaban).                             |
+| 2026-12-01 | Presupuesto estático dentro de `npm run build` | Un exceso de peso se detecta antes de desplegar, no en producción.                                                      |
+| 2026-12-01 | Proyecto Playwright de rendimiento en serie    | La contención de CPU entre navegadores paralelos inflaba el TBT y daba falsos fallos.                                   |
+| 2026-12-01 | Scripts en TypeScript ejecutados por Node      | Node ≥ 22.18 elimina tipos de forma nativa: sin compilar ni `tsx`, y se testean con Vitest.                             |
+| 2026-12-01 | Coreografía "landing cuidada"                  | Petición del cliente: ≤ 0,7 s, power2/3.out, sin rebotes ni bucles; el marquee pasa a ir ligado al scroll (opción A).   |
+| 2026-12-01 | Hovers en CSS y micro-animaciones con WAAPI    | Sin coste de JS ni dependencia de que GSAP haya cargado; siguen respetando el movimiento reducido.                      |
+| 2026-12-01 | URL del sitio desde el entorno del hosting     | Con el dominio de ejemplo fijo, og:image no existía y WhatsApp o Facebook no mostraban la imagen.                       |
+| 2026-12-01 | Volver arriba flotante sobre WhatsApp          | Petición del cliente: patrón clásico, siempre a mano, oculto mientras se ve el hero.                                    |
+| 2026-12-01 | Carruseles con `tabindex="0"` y nombre         | WCAG 2.1.1: las regiones con scroll deben ser alcanzables y desplazables con teclado (axe).                             |
+| 2026-12-02 | Nav fijo que cambia de tono por sección        | Petición del cliente (vídeo de referencia). IntersectionObserver con una línea de 1 px: sin escuchar `scroll`.          |
+| 2026-12-02 | Manifiesto cinético con `xPercent` + scrub     | Petición del cliente (vídeo de referencia). Se descartó el texto que pasa de gris a negro: el gris tenue no llega a AA. |
+| 2026-12-02 | Nunito en lugar de Fraunces + Inter            | Petición del cliente (misma fuente que el vídeo). Una sola fuente: −32 KB de fuentes y una petición menos.              |
 
 ## 14. Git
 

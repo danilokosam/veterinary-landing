@@ -1,0 +1,43 @@
+---
+import { pageContent } from '@/data/content';
+
+const { eyebrow, lines, text } = pageContent.manifesto;
+---
+
+<!--
+  Manifiesto cinético (idea del vídeo de referencia "WE / SEE / HEAR / TOUCH / FEEL"): palabras
+  gigantes escalonadas que se cruzan en sentidos opuestos con el scroll (lib/animations,
+  animateManifesto). Sin JS o con movimiento reducido quedan quietas en su sitio.
+-->
+<section
+  aria-labelledby="manifiesto-titulo"
+  data-manifesto
+  data-nav-theme="light"
+  class="section-deferred overflow-hidden bg-cream-50 py-20 sm:py-28"
+>
+  <div class="container-page">
+    <p class="text-sm font-semibold tracking-[0.14em] text-coral-700 uppercase">{eyebrow}</p>
+    <h2
+      id="manifiesto-titulo"
+      aria-label={lines.join(', ')}
+      class="mt-6 font-display text-manifesto font-black tracking-tight text-ink"
+    >
+      {lines.map((line, index) => (
+        <span
+          aria-hidden="true"
+          data-manifesto-line={index % 2 === 0 ? '1' : '-1'}
+          class:list={[
+            'block whitespace-nowrap',
+            index % 2 === 0 ? 'text-left' : 'text-right',
+            index === 2 && 'text-coral-700 sm:pl-[12%]',
+          ]}
+        >
+          {line}
+        </span>
+      ))}
+    </h2>
+    <p data-reveal class="mt-12 max-w-md text-lg text-pretty text-muted sm:ml-auto">
+      {text}
+    </p>
+  </div>
+</section>

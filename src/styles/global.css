@@ -71,6 +71,9 @@
   --text-display--line-height: 1.05;
   --text-section: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
   --text-section--line-height: 1.15;
+  /* Palabras gigantes del manifiesto: "Acompañamos" cabe entera desde 320 px. */
+  --text-manifesto: clamp(2.25rem, 0.5rem + 10vw, 9.5rem);
+  --text-manifesto--line-height: 0.95;
 
   --radius-card: 1.25rem;
   --shadow-card: 0 10px 30px -12px rgb(11 31 28 / 0.25);
