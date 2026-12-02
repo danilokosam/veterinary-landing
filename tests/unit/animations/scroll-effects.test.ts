@@ -6,7 +6,6 @@ import {
   animateHeadings,
   animateHighlights,
   animateManifesto,
-  animateMarquee,
   animateScrollProgress,
   animateStepsProgress,
 } from '@/lib/animations/sections';
@@ -88,19 +87,6 @@ describe('efectos de scroll "de gran marca"', () => {
     expect(fake.calls[0]?.vars).toMatchObject({ scaleX: 1, scrollTrigger: { scrub: 0.5 } });
   });
 
-  it('marquee (opción A): solo se mueve con el scroll, ligado con scrub, sin bucle', () => {
-    animateMarquee(gsapOf(fake), el('[data-marquee]'));
-    expect(fake.calls).toHaveLength(1);
-    expect(fake.calls[0]?.method).toBe('fromTo');
-    expect(fake.calls[0]?.fromVars).toMatchObject({ xPercent: 0 });
-    expect(fake.calls[0]?.vars).toMatchObject({
-      xPercent: -25,
-      ease: 'none',
-      scrollTrigger: { start: 'top bottom', end: 'bottom top', scrub: 0.5 },
-    });
-    expect(fake.calls[0]?.vars).not.toHaveProperty('repeat');
-  });
-
   it('manifiesto: cada palabra cruza en sentido alterno, ligada al scroll y sin bucle', () => {
     animateManifesto(gsapOf(fake), el('[data-manifesto]'));
     expect(fake.calls).toHaveLength(3);
@@ -133,7 +119,6 @@ describe('efectos de scroll "de gran marca"', () => {
     animateHeadings(gsap, document);
     animateHighlights(gsap, el('#servicios'));
     animateStepsProgress(gsap, el('#como-funciona'));
-    animateMarquee(gsap, el('[data-marquee]'));
     animateManifesto(gsap, el('[data-manifesto]'));
     for (const call of fake.calls.filter((c) => c.method !== 'timeline')) {
       expect(() => assertGpuSafe(call.vars)).not.toThrow();

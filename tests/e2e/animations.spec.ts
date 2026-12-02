@@ -50,6 +50,8 @@ test.describe('prefers-reduced-motion: reduce', () => {
         expect((await el.getAttribute('style')) ?? '').not.toMatch(/transform|translate/);
       }
     }
+    // La banda (bucle CSS infinito) también queda quieta.
+    await expect(page.locator('[data-marquee-track]')).toHaveCSS('transform', 'none');
   });
 });
 
@@ -146,7 +148,6 @@ test.describe('con animaciones', () => {
       '[data-reveal]',
       '[data-word]',
       '[data-team-item]',
-      '[data-team-photo-frame]',
       '[data-star]',
       '[data-benefit]',
       '[data-footer-col]',
@@ -158,14 +159,11 @@ test.describe('con animaciones', () => {
     }
   });
 
-  test('parallax: la decoración del equipo se mueve con el scroll y la foto no', async ({
-    page,
-  }) => {
+  test('parallax: la decoración del equipo se mueve con el scroll', async ({ page }) => {
     await page.goto('/');
     await waitForAnimations(page);
 
     const decor = page.locator('#equipo [data-decor]').first();
-    const photo = page.locator('#equipo img');
     const transformOf = () => decor.evaluate((el) => getComputedStyle(el).transform);
 
     await page.locator('#equipo').scrollIntoViewIfNeeded();
@@ -173,7 +171,85 @@ test.describe('con animaciones', () => {
     const before = await transformOf();
     await page.mouse.wheel(0, 350);
     await expect.poll(transformOf, { timeout: 3_000 }).not.toBe(before);
-    await expect(photo).toHaveCSS('transform', 'none');
+  });
+
+  /* ───── Efectos del vídeo de referencia (Servicios, Equipo, Opiniones) ───── */
+
+  const scrollSectionTo = (page: Page, id: string, viewportFraction: number) =>
+    page.evaluate(
+      ([sectionId, fraction]) => {
+        const section = document.getElementById(sectionId as string) as HTMLElement;
+        const top = section.getBoundingClientRect().top + scrollY;
+        window.scrollTo({ top: top - innerHeight * (fraction as number), behavior: 'instant' });
+      },
+      [id, viewportFraction] as const,
+    );
+  const opacityOf = (page: Page, selector: string, index = 0) =>
+    page
+      .locator(selector)
+      .nth(index)
+      .evaluate((el) => Number(getComputedStyle(el).opacity));
+
+  test('servicios: cada tarjeta tiene una foto fija que se desplaza con el scroll', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    const card = page.locator('[data-highlight]').first();
+    await expect(card.locator('img')).toHaveCount(1);
+    const src = await card.locator('img').getAttribute('src');
+    const layer = card.locator('[data-service-parallax]');
+    const yOf = () => layer.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).f);
+
+    await scrollSectionTo(page, 'servicios', 0.7);
+    await page.waitForTimeout(700);
+    const before = await yOf();
+    await scrollSectionTo(page, 'servicios', -0.2);
+    await expect.poll(yOf, { timeout: 3_000 }).toBeGreaterThan(before + 5);
+    expect(await card.locator('img').getAttribute('src')).toBe(src); // la imagen no cambia
+  });
+
+  test('equipo: las letras del nombre se juntan y la foto se destapa con el scroll', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    const letter = page.locator('[data-scatter] [data-letter]').first();
+    const frame = page.locator('[data-team-photo-frame]');
+    const scaleOf = (locator: typeof frame) =>
+      locator.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    // Antes de entrar: letras desordenadas e invisibles, marco reducido.
+    expect(await letter.evaluate((el) => getComputedStyle(el).transform)).not.toBe('none');
+    expect(await opacityOf(page, '[data-scatter] [data-letter]')).toBe(0);
+    expect(await scaleOf(frame)).toBeLessThan(0.9);
+    // Ya dentro: cada letra en su sitio y la foto a tamaño completo.
+    await scrollSectionTo(page, 'equipo', 0.05);
+    await expect
+      .poll(() => opacityOf(page, '[data-scatter] [data-letter]'), { timeout: 3_000 })
+      .toBe(1);
+    await expect
+      .poll(() => letter.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).e))
+      .toBe(0);
+    // La foto (en móvil, debajo del texto) termina de destaparse con su centro al 60 %.
+    await frame.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const top = scrollY + r.top + r.height / 2 - innerHeight * 0.4;
+      window.scrollTo({ top, behavior: 'instant' });
+    });
+    await expect.poll(() => scaleOf(frame), { timeout: 3_000 }).toBeCloseTo(1, 2);
+    // El nombre accesible sigue completo.
+    await expect(page.getByRole('heading', { level: 3, name: 'Dra. Laura Martín' })).toHaveCount(1);
+  });
+
+  test('opiniones: al bajar se van activando los nombres y su opinión', async ({ page }) => {
+    await page.goto('/');
+    await waitForAnimations(page);
+    const names = page.locator('#opiniones').getByRole('button', { name: /ver opinión/i });
+    await scrollSectionTo(page, 'opiniones', 0.3);
+    await expect(names.first()).toHaveAttribute('aria-current', 'true');
+    await scrollSectionTo(page, 'opiniones', -0.6);
+    await expect(names.last()).toHaveAttribute('aria-current', 'true', { timeout: 3_000 });
+    await expect(page.locator('#opiniones [data-slide]').last()).toBeInViewport();
   });
 
   test('el formulario se puede usar mientras entra en pantalla', async ({ page }) => {
@@ -310,21 +386,21 @@ test.describe('efectos de scroll de gran marca', () => {
     }
   });
 
-  test('marquee (opción A): quieto sin scroll, se desplaza solo al hacer scroll', async ({
-    page,
-  }) => {
+  test('marquee: avanza sola en bucle, sin depender del scroll', async ({ page }) => {
     await page.goto('/');
-    await waitForAnimations(page);
     await page.locator('[data-marquee]').scrollIntoViewIfNeeded();
-    await page.waitForTimeout(800); // deja asentar el scrub
-    const still = await matrixOf(page, '[data-marquee-track]');
-    await page.waitForTimeout(1_000);
-    expect(await matrixOf(page, '[data-marquee-track]')).toBe(still);
-
-    await page.mouse.wheel(0, 300);
-    await expect
-      .poll(() => matrixOf(page, '[data-marquee-track]'), { timeout: 3_000 })
-      .not.toBe(still);
+    const xOf = () =>
+      page
+        .locator('[data-marquee-track]')
+        .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).e);
+    const first = await xOf();
+    await page.waitForTimeout(800); // sin tocar el scroll
+    const second = await xOf();
+    expect(second).toBeLessThan(first); // se ha movido hacia la izquierda ella sola
+    const timing = await page
+      .locator('[data-marquee-track]')
+      .evaluate((el) => el.getAnimations()[0]?.effect?.getTiming());
+    expect(timing?.iterations).toBe(Number.POSITIVE_INFINITY);
   });
 
   test('manifiesto: las palabras se cruzan en sentidos opuestos al hacer scroll', async ({
@@ -345,15 +421,17 @@ test.describe('efectos de scroll de gran marca', () => {
     expect(await xOf(1)).toBeGreaterThan(before[1] ?? 0);
   });
 
-  test('no hay animaciones infinitas en la página', async ({ page }) => {
+  test('la banda de mascotas es la única animación infinita de la página', async ({ page }) => {
     await page.goto('/');
     await waitForAnimations(page);
-    await page.waitForTimeout(1_500);
+    await scrollThrough(page);
     const infinite = await page.evaluate(() =>
       document
         .getAnimations()
         .filter((a) => a.effect?.getTiming().iterations === Number.POSITIVE_INFINITY)
-        .map((a) => (a.effect as KeyframeEffect | null)?.target?.outerHTML.slice(0, 80)),
+        .map((a) => (a.effect as KeyframeEffect | null)?.target as Element | null)
+        .filter((el) => !el?.matches('[data-marquee-track]'))
+        .map((el) => el?.outerHTML.slice(0, 80)),
     );
     expect(infinite).toEqual([]);
   });

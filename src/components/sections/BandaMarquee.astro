@@ -2,18 +2,21 @@
 import Icon from '@/components/ui/Icon.astro';
 import { pageContent } from '@/data/content';
 
-// La pista lleva el contenido duplicado para que el bucle en xPercent -50 sea continuo.
+// La pista lleva el contenido duplicado: el bucle CSS recorre −50 % y vuelve sin salto.
 const copies = [0, 1];
 ---
 
-<!-- Banda decorativa (aria-hidden: su contenido repite los servicios). Sin JS queda estática. -->
+<!--
+  Banda decorativa (aria-hidden: repite los servicios). Avanza sola en bucle infinito con CSS
+  (petición del cliente; única animación infinita de la página). Quieta con movimiento reducido.
+-->
 <div
   aria-hidden="true"
   class="section-deferred overflow-hidden border-y border-pine-800 bg-pine-950 py-7 text-cream-50 sm:py-9"
   data-marquee
   data-nav-theme="dark"
 >
-  <div class="flex w-max" data-marquee-track>
+  <div class="flex w-max motion-safe:animate-marquee" data-marquee-track>
     {copies.map(() => (
       <ul class="flex shrink-0 items-center">
         {pageContent.marquee.map((word) => (

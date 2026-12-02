@@ -8,7 +8,10 @@ import {
   animateHeroZoom,
   animateHighlights,
   animateManifesto,
-  animateMarquee,
+  animateServiceParallax,
+  animateTeamName,
+  animateTeamReveal,
+  animateTestimonialsScroll,
   animateReveals,
   animateScrollProgress,
   animateStars,
@@ -23,14 +26,17 @@ type SectionAnimation = (gsap: GsapLike, section: HTMLElement) => void;
 
 const SECTIONS: [selector: string, animate: SectionAnimation][] = [
   ['#servicios', animateHighlights],
+  ['#servicios', animateServiceParallax],
   ['#como-funciona', animateSteps],
   ['#equipo', animateTeamParallax],
   ['#equipo', animateTeamEntrance],
+  ['#equipo', animateTeamName],
+  ['#equipo', animateTeamReveal],
   ['#opiniones', animateStars],
+  ['#opiniones', animateTestimonialsScroll],
   ['#cita', animateFormEntrance],
   ['#contacto', animateFooter],
   ['[data-scroll-progress]', animateScrollProgress],
-  ['[data-marquee]', animateMarquee],
   ['[data-manifesto]', animateManifesto],
 ];
 

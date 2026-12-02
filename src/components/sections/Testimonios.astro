@@ -25,7 +25,7 @@ const initials = (name: string) =>
     class="absolute inset-0 -z-10 bg-[radial-gradient(50rem_24rem_at_50%_0%,var(--color-pine-700),transparent_70%)]"
   ></div>
 
-  <div class="container-page max-w-3xl">
+  <div class="container-page max-w-5xl">
     <SectionHeading
       eyebrow={pageContent.testimonials.eyebrow}
       title={pageContent.testimonials.title}
@@ -33,10 +33,39 @@ const initials = (name: string) =>
       tone="dark"
     />
 
-    <!-- Carrusel accesible con scroll-snap: se puede deslizar sin JS; los puntos lo mejoran. -->
-    <div data-reveal>
+    <!-- Carrusel accesible con scroll-snap: se puede deslizar sin JS; los nombres lo controlan. -->
+    <div
+      data-reveal
+      class="mt-12 flex flex-col-reverse lg:grid lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] lg:items-center lg:gap-12"
+    >
+      <!--
+        Nombres como en la lista del vídeo de referencia: grandes y en gris, con el activo
+        resaltado. Son los controles del carrusel (antes, puntos) y el scroll también los recorre.
+      -->
+      <div
+        class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 lg:mt-0 lg:flex-col lg:items-start lg:justify-start lg:gap-1"
+        data-carousel-dots
+      >
+        {testimonials.map((t, index) => (
+          <button
+            type="button"
+            aria-label={`Ver opinión de ${t.author}`}
+            aria-controls={`opinion-${t.id}`}
+            aria-current={index === 0 ? 'true' : undefined}
+            data-dot={index}
+            class="group/name flex items-center gap-3 font-display text-2xl font-black tracking-tight text-pine-200/60 transition-colors duration-300 ease-power2-out hover:text-pine-100 aria-[current=true]:text-cream-50 sm:text-3xl lg:text-5xl"
+          >
+            <span
+              aria-hidden="true"
+              class="hidden size-3 scale-0 rounded-full bg-coral-400 transition-transform duration-300 ease-power3-out group-aria-[current=true]/name:scale-100 lg:block"
+            ></span>
+            {t.author}
+          </button>
+        ))}
+      </div>
+
       <ul
-        class="scrollbar-none mt-12 flex snap-x snap-mandatory overflow-x-auto rounded-card"
+        class="scrollbar-none flex snap-x snap-mandatory overflow-x-auto rounded-card"
         tabindex="0"
         aria-label="Opiniones de clientes (desplázate con las flechas)"
         data-carousel
@@ -86,24 +115,14 @@ const initials = (name: string) =>
           </li>
         ))}
       </ul>
-
-      <div class="mt-10 flex justify-center gap-2.5" data-carousel-dots>
-        {testimonials.map((t, index) => (
-          <button
-            type="button"
-            aria-label={`Ver opinión ${index + 1}`}
-            aria-controls={`opinion-${t.id}`}
-            aria-current={index === 0 ? 'true' : undefined}
-            data-dot={index}
-            class="size-3 rounded-full bg-pine-700 transition-[transform,background-color] duration-[250ms] ease-power2-out hover:bg-pine-600 aria-[current=true]:scale-125 aria-[current=true]:bg-coral-400"
-          />
-        ))}
-      </div>
     </div>
   </div>
 </section>
 
 <script>
+  import { TESTIMONIAL_INDEX_EVENT } from '@/lib/animations/events';
+
+  const section = document.getElementById('opiniones');
   const track = document.querySelector<HTMLElement>('[data-carousel]');
   const dots = [...document.querySelectorAll<HTMLButtonElement>('[data-dot]')];
 
@@ -130,17 +149,20 @@ const initials = (name: string) =>
       });
     };
 
-    dots.forEach((dot, index) => {
-      dot.addEventListener('click', () => {
-        const slide = slides[index];
-        if (!slide) return;
-        setActive(index);
-        track.scrollTo({
-          left: slide.offsetLeft - track.offsetLeft,
-          behavior: reduceMotion ? 'auto' : 'smooth',
-        });
+    const go = (index: number) => {
+      const slide = slides[index];
+      if (!slide) return;
+      setActive(index);
+      track.scrollTo({
+        left: slide.offsetLeft - track.offsetLeft,
+        behavior: reduceMotion ? 'auto' : 'smooth',
       });
-    });
+    };
+    dots.forEach((dot, index) => dot.addEventListener('click', () => go(index)));
+    // El scroll de la página también recorre las opiniones (lib/animations, solo con movimiento).
+    section?.addEventListener(TESTIMONIAL_INDEX_EVENT, (event) =>
+      go((event as CustomEvent<number>).detail),
+    );
 
     const observer = new IntersectionObserver(
       (entries) => {

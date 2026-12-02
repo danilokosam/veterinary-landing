@@ -114,10 +114,15 @@
   --ease-power2-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --ease-power3-out: cubic-bezier(0.215, 0.61, 0.355, 1);
 
-  /* Animaciones CSS: todas finitas y ≤ 0,6 s (estilo "landing cuidada"). */
+  /* Animaciones CSS: finitas y ≤ 0,6 s (estilo "landing cuidada"), salvo la banda (marquee). */
   --animate-rise-in: rise-in 0.2s var(--ease-power2-out) both;
   --animate-fade-up: fade-up 0.35s var(--ease-power3-out) both;
   --animate-pulse-once: pulse-once 0.6s var(--ease-power2-out) 0.8s 1 both;
+  /*
+   * Única animación infinita (petición del cliente): la banda de mascotas avanza sola, en bucle,
+   * a velocidad constante. Recorre media pista porque el contenido va duplicado. Solo transform.
+   */
+  --animate-marquee: marquee 40s linear infinite;
 
   @keyframes rise-in {
     from {
@@ -129,6 +134,11 @@
     from {
       opacity: 0;
       transform: translateY(8px);
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
     }
   }
   @keyframes pulse-once {

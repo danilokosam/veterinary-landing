@@ -1,33 +1,37 @@
 import { HighlightsSchema } from './schemas';
 
-/** Franja horizontal bajo el hero (4 tarjetas). Imágenes: claves del registro de assets. */
+/**
+ * Franja de servicios bajo el hero (4 tarjetas), cada una con su foto fija.
+ * Imágenes: claves del registro de assets.
+ * ⚠️ Fotos CC0 / dominio público provisionales (ver src/assets/images/CREDITS.md).
+ */
 export const highlights = HighlightsSchema.parse([
   {
     id: 'consulta-general',
     title: 'Consulta general',
     description: 'Revisiones completas y diagnóstico preciso para perros y gatos.',
-    image: 'gato-atigrado',
-    imageAlt: 'Gato atigrado de ojos verdes mirando a cámara',
+    image: 'consulta-veterinaria-gato',
+    imageAlt: 'Veterinaria con uniforme azul revisando a un gatito en la camilla',
   },
   {
     id: 'vacunacion',
     title: 'Vacunación',
     description: 'Planes de vacunación y desparasitación adaptados a cada etapa.',
-    image: 'perro-salchicha',
-    imageAlt: 'Perro salchicha con la boca abierta, contento',
+    image: 'vacunacion-perro-inyeccion',
+    imageAlt: 'Veterinaria vacunando a un perro mientras su dueño lo sujeta',
   },
   {
     id: 'cirugia',
     title: 'Cirugía',
     description: 'Quirófano equipado, anestesia monitorizada y recuperación cuidada.',
-    image: 'perro-dalmata',
-    imageAlt: 'Dálmata relamiéndose sobre fondo oscuro',
+    image: 'cirugia-operacion-perro',
+    imageAlt: 'Veterinarios con guantes operando a un perro anestesiado',
   },
   {
     id: 'urgencias',
     title: 'Urgencias 24 h',
     description: 'Atención inmediata por WhatsApp a cualquier hora del día.',
-    image: 'cachorro-negro',
-    imageAlt: 'Cachorro negro de mirada tierna',
+    image: 'urgencias-perro-collar',
+    imageAlt: 'Perro con collar isabelino y la pata vendada descansando en el suelo',
   },
 ]);

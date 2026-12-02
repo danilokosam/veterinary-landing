@@ -39,16 +39,10 @@ describe('micro-interacciones de entrada (once, ≤ 0,7 s, power2/3.out)', () =>
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('equipo: el marco de la foto sube, la foto pasa de 1,06 a 1 y el texto entra escalonado', () => {
+  it('equipo: el texto entra escalonado; la foto ya no (la destapa animateTeamReveal con scroll)', () => {
     animateTeamEntrance(gsapOf(fake), el('#equipo'));
-    expect(byAttr(fake, 'data-team-photo-frame')?.vars).toMatchObject({
-      y: 32,
-      opacity: 0,
-      duration: 0.7,
-      ease: 'power3.out',
-      scrollTrigger: { once: true },
-    });
-    expect(byAttr(fake, 'data-team-photo')?.vars).toMatchObject({ scale: 1.06, duration: 0.7 });
+    expect(byAttr(fake, 'data-team-photo-frame')).toBeUndefined();
+    expect(byAttr(fake, 'data-team-photo')).toBeUndefined();
     const items = byAttr(fake, 'data-team-item');
     expect(items?.targets).toHaveLength(3);
     expect(items?.vars).toMatchObject({ y: 12, opacity: 0, duration: 0.45 });

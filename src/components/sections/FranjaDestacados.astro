@@ -28,14 +28,21 @@ import { highlights } from '@/data/highlights';
       {highlights.map((item) => (
         <li class="w-[78%] shrink-0 snap-center sm:w-[45%] lg:w-auto" data-highlight>
           <article class="group relative aspect-[3/4] overflow-hidden rounded-card bg-pine-900 shadow-card">
-            <div class="size-full" data-highlight-media>
-              <ResponsiveImage
-                image={item.image}
-                alt={item.imageAlt}
-                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 78vw"
-                widths={[300, 450, 600, 800]}
-                class="size-full object-cover transition-transform duration-[400ms] ease-power2-out motion-safe:group-hover:scale-[1.04]"
-              />
+            <!--
+              Foto fija. Su capa se desplaza ±8 % con el scroll (animateServiceParallax) y
+              sobresale un 10 % arriba y abajo para no dejar huecos. La entrada (zoom) va en el
+              contenedor y el hover en la imagen: cada transform en su propio elemento.
+            -->
+            <div class="relative size-full overflow-hidden" data-highlight-media>
+              <div class="absolute inset-x-0 -inset-y-[10%]" data-service-parallax>
+                <ResponsiveImage
+                  image={item.image}
+                  alt={item.imageAlt}
+                  sizes="(min-width: 1024px) 22vw, (min-width: 640px) 45vw, 78vw"
+                  widths={[300, 450, 600, 800]}
+                  class="size-full object-cover transition-transform duration-[400ms] ease-power2-out motion-safe:group-hover:scale-[1.04]"
+                />
+              </div>
             </div>
             <div class="absolute inset-0 bg-gradient-to-t from-pine-950/95 via-pine-950/30 to-transparent" />
             <div class="absolute inset-x-0 bottom-0 p-5 transition-transform duration-[400ms] ease-power2-out motion-safe:group-hover:-translate-y-1">

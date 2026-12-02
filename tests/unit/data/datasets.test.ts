@@ -101,4 +101,10 @@ describe('datasets de la clínica', () => {
     expect(chatCta.href).toMatch(/^https:\/\/wa\.me\/\d+\?text=/);
     expect(decodeURIComponent(chatCta.href)).toContain(clinic.shortName);
   });
+
+  it('cada servicio tiene una foto fija y propia (no se repite entre servicios)', () => {
+    const keys = highlights.map((h) => h.image);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const item of highlights) expect(item.imageAlt.length, item.id).toBeGreaterThan(10);
+  });
 });

@@ -1,6 +1,13 @@
 import { MOTION } from './config';
+import { TESTIMONIAL_INDEX_EVENT } from './events';
 import type { GsapLike, GsapPointer } from './types';
-import { isBelowFold, parallaxRange, pointerOffset } from './viewport';
+import {
+  isBelowFold,
+  parallaxRange,
+  pointerOffset,
+  progressToIndex,
+  scatterOffset,
+} from './viewport';
 
 const once = (trigger: Element) => ({ trigger, start: MOTION.start, once: true });
 
@@ -173,24 +180,6 @@ export function animateStepsProgress(gsap: GsapLike, section: HTMLElement): void
 }
 
 /**
- * Banda marquee (opción A): se desplaza SOLO mientras el usuario hace scroll (scrub); cuando
- * deja de hacer scroll, se para. Sin bucle autónomo, sin consumo en reposo.
- */
-export function animateMarquee(gsap: GsapLike, band: HTMLElement): void {
-  const track = band.querySelector('[data-marquee-track]');
-  if (!track) return;
-  gsap.fromTo(
-    track,
-    { xPercent: 0 },
-    {
-      xPercent: MOTION.marquee.xPercent,
-      ease: 'none',
-      scrollTrigger: scrubbed(band, 'top bottom', 'bottom top', MOTION.marquee.scrub),
-    },
-  );
-}
-
-/**
  * Manifiesto cinético: palabras gigantes que se cruzan en sentidos opuestos con el scroll.
  * `data-manifesto-line` lleva el sentido (1 → hacia la izquierda, -1 → hacia la derecha).
  * El recorrido es simétrico: con la sección centrada, cada palabra está en su sitio del HTML.
@@ -211,17 +200,88 @@ export function animateManifesto(gsap: GsapLike, section: HTMLElement): void {
   }
 }
 
+/**
+ * Servicios: la foto de cada tarjeta (siempre la misma) se desplaza dentro de su marco al ritmo
+ * del scroll. Disparador: su propia tarjeta (en móvil van en un carrusel horizontal).
+ */
+export function animateServiceParallax(gsap: GsapLike, section: HTMLElement): void {
+  const { yPercent, scrub } = MOTION.serviceParallax;
+  for (const card of all(section, '[data-highlight]')) {
+    const layer = card.querySelector('[data-service-parallax]');
+    if (!layer) continue;
+    gsap.fromTo(
+      layer,
+      { yPercent: -yPercent },
+      {
+        yPercent,
+        ease: 'none',
+        scrollTrigger: scrubbed(card, 'top bottom', 'bottom top', scrub),
+      },
+    );
+  }
+}
+
+/** Equipo (idea del vídeo): las letras del nombre llegan dispersas y se juntan con el scroll. */
+export function animateTeamName(gsap: GsapLike, section: HTMLElement): void {
+  const heading = section.querySelector('[data-scatter]');
+  if (!heading || !isBelowFold(heading)) return;
+  const { scrub, start, end } = MOTION.teamName;
+  all(heading, '[data-letter]').forEach((letter, index) => {
+    gsap.fromTo(
+      letter,
+      { ...scatterOffset(index, MOTION.teamName), opacity: 0 },
+      {
+        x: 0,
+        y: 0,
+        rotation: 0,
+        opacity: 1,
+        ease: 'none',
+        scrollTrigger: scrubbed(heading, start, end, scrub),
+      },
+    );
+  });
+}
+
+/** Equipo: la foto se destapa (el marco crece de 0,8 a 1 y la foto se aleja de 1,3 a 1). */
+export function animateTeamReveal(gsap: GsapLike, section: HTMLElement): void {
+  const frame = section.querySelector('[data-team-photo-frame]');
+  if (!frame || !isBelowFold(frame)) return;
+  const { frameFrom, photoFrom, scrub, start, end } = MOTION.teamReveal;
+  const st = () => scrubbed(frame, start, end, scrub);
+  gsap.fromTo(frame, { scale: frameFrom }, { scale: 1, ease: 'none', scrollTrigger: st() });
+  const photo = frame.querySelector('[data-team-photo]');
+  if (photo)
+    gsap.fromTo(photo, { scale: photoFrom }, { scale: 1, ease: 'none', scrollTrigger: st() });
+}
+
+export { TESTIMONIAL_INDEX_EVENT };
+
+/**
+ * Opiniones (idea del vídeo: lista de nombres con el activo resaltado): al recorrer la sección,
+ * cada tramo del scroll activa una opinión. Solo avisa (evento); el carrusel decide cómo moverse.
+ */
+export function animateTestimonialsScroll(gsap: GsapLike, section: HTMLElement): void {
+  const count = all(section, '[data-slide]').length;
+  if (count < 2) return;
+  let current = -1;
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: section,
+      ...MOTION.testimonialsScroll,
+      onUpdate: ({ progress }: { progress: number }) => {
+        const index = progressToIndex(progress, count);
+        if (index === current) return;
+        current = index;
+        section.dispatchEvent(new CustomEvent(TESTIMONIAL_INDEX_EVENT, { detail: index }));
+      },
+    },
+  });
+}
+
 /* ───────────── Micro-interacciones de entrada (once, ≤ 0,7 s) ───────────── */
 
-/** Equipo: marco de la foto que sube, foto de 1,06 a 1, texto escalonado y checks. */
+/** Equipo: texto escalonado y checks (la foto la destapa animateTeamReveal, con scroll). */
 export function animateTeamEntrance(gsap: GsapLike, section: HTMLElement): void {
-  const frame = section.querySelector('[data-team-photo-frame]');
-  if (frame && isBelowFold(frame)) {
-    gsap.from(frame, { ...MOTION.frame, scrollTrigger: once(frame) });
-    const photo = frame.querySelector('[data-team-photo]');
-    if (photo) gsap.from(photo, { ...MOTION.photo, scrollTrigger: once(frame) });
-  }
-
   const items = all(section, '[data-team-item]');
   const first = items[0];
   if (first && isBelowFold(first)) {

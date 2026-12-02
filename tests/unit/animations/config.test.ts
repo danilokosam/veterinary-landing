@@ -45,7 +45,9 @@ describe('estilo "landing cuidada" (Awwwards / Lapa Ninja)', () => {
     expect(MOTION.heroZoom).toMatchObject({ frameScale: 1.12, pinViewport: 0.9 });
     expect(MOTION.parallax.amplitude).toBe(80);
     expect(MOTION.pointer.max).toBe(6);
-    expect(MOTION.marquee).toMatchObject({ xPercent: -25, scrub: 0.5 });
+    // La banda ya no es de GSAP: va en bucle con CSS (ver global.css y el E2E del marquee).
+    expect(MOTION).not.toHaveProperty('marquee');
+    expect(MOTION.serviceParallax).toMatchObject({ yPercent: 8, scrub: 0.5 });
     expect(MOTION.manifesto).toMatchObject({ xPercent: 14, scrub: 0.5 });
   });
 });

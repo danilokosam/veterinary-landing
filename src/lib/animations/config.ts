@@ -63,10 +63,6 @@ export const MOTION = {
     stagger: 0.08,
     clearProps: 'transform',
   },
-  /** Marco de la foto del equipo: sube con fundido. */
-  frame: { y: 32, opacity: 0, duration: 0.7, ease: 'power3.out', clearProps: CLEAR },
-  /** Foto del equipo dentro de su marco: de 1,06 a 1. */
-  photo: { scale: 1.06, duration: 0.7, ease: 'power3.out', clearProps: 'transform' },
   /** Iconos de check de las credenciales. */
   check: {
     scale: 0.9,
@@ -124,13 +120,31 @@ export const MOTION = {
     coverStart: 0.8,
     coralAt: 0.92,
   },
-  /** Marquee (opción A): desplazamiento ligado al scroll, sin bucle autónomo. */
-  marquee: { xPercent: -25, scrub: 0.5 },
   /**
    * Manifiesto cinético: cada palabra gigante cruza en sentido alterno (±xPercent) mientras la
    * sección atraviesa la pantalla. Simétrico: en el centro coincide con el HTML estático.
    */
   manifesto: { xPercent: 14, scrub: 0.5 },
+  /**
+   * Servicios: la foto (fija) de cada tarjeta se desplaza ±yPercent dentro de su marco mientras
+   * la tarjeta cruza la pantalla. El contenedor sobresale lo justo para no dejar huecos.
+   */
+  serviceParallax: { yPercent: 8, scrub: 0.5 },
+  /** Equipo (idea del vídeo): las letras del nombre llegan dispersas y se juntan con el scroll. */
+  teamName: { x: 90, y: 70, rotation: 40, scrub: 0.5, start: 'top 95%', end: 'top 55%' },
+  /** Equipo: la foto "se destapa" (el marco crece y la foto se aleja), ligada al scroll. */
+  teamReveal: {
+    frameFrom: 0.8,
+    photoFrom: 1.3,
+    scrub: 0.5,
+    start: 'top bottom',
+    end: 'center 60%',
+  },
+  /**
+   * Opiniones: tramo de scroll en el que se recorren las opiniones (una por tramo igual). Empieza
+   * con la sección bien dentro de la pantalla, para que dé tiempo a leer la primera.
+   */
+  testimonialsScroll: { start: 'top 35%', end: 'bottom 85%' },
   /** Parallax de la decoración del equipo. */
   parallax: { scrub: 0.5, amplitude: 80 },
 } as const;

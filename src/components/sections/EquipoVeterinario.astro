@@ -10,6 +10,7 @@ import { team } from '@/data/team';
 
 const [featured] = team;
 if (!featured) throw new Error('El equipo necesita al menos un especialista destacado.');
+const nameWords = featured.name.split(/\s+/).filter(Boolean);
 
 // Formas que tendrán parallax suave en el Milestone 4 (la foto se queda fija).
 const shapes: Shape[] = [
@@ -57,7 +58,28 @@ const shapes: Shape[] = [
       <SectionHeading eyebrow={pageContent.team.eyebrow} title={pageContent.team.title} />
 
       <div class="mt-8">
-        <h3 class="font-display text-2xl font-extrabold text-pine-800">{featured.name}</h3>
+        <!--
+          Nombre letra a letra (idea del vídeo): llegan dispersas y se juntan con el scroll
+          (lib/animations: animateTeamName). aria-label conserva el nombre para lectores de pantalla.
+        -->
+        <h3
+          data-scatter
+          aria-label={featured.name}
+          class="font-display text-3xl font-black tracking-tight text-pine-800 sm:text-4xl"
+        >
+          {nameWords.map((word, w) => (
+            <Fragment>
+              {w > 0 && ' '}
+              <span aria-hidden="true" class="inline-block whitespace-nowrap">
+                {[...word].map((letter) => (
+                  <span class="inline-block" data-letter>
+                    {letter}
+                  </span>
+                ))}
+              </span>
+            </Fragment>
+          ))}
+        </h3>
         <p class="mt-1 font-medium text-coral-700">{featured.role}</p>
         <p class="mt-5 max-w-xl text-lg text-pretty text-muted" data-team-item>
           {featured.bio}

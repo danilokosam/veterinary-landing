@@ -6,7 +6,6 @@ import {
   animateHeroZoom,
   animateHighlights,
   animateManifesto,
-  animateMarquee,
   animateSteps,
   animateStepsProgress,
   animateTeamParallax,
@@ -30,7 +29,6 @@ describe('casos límite: bloques incompletos no animan nada ni lanzan', () => {
 
   it.each([
     ['manifiesto sin palabras', () => animateManifesto(gsapOf(fake), html('<section></section>'))],
-    ['marquee sin pista', () => animateMarquee(gsapOf(fake), html('<div data-marquee></div>'))],
     [
       'pasos sin línea de progreso',
       () => animateStepsProgress(gsapOf(fake), html('<section></section>')),
