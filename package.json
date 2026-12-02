@@ -26,7 +26,8 @@
     "audit:lighthouse": "node scripts/lighthouse.ts",
     "audit": "npm run build && npm run audit:lighthouse",
     "fonts:subset": "node scripts/subset-fonts.ts",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "docs:screenshots": "npm run build && node scripts/take-screenshots.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

@@ -75,6 +75,7 @@ npm run test:all            # check + unit + e2e  ← debe pasar antes de cada c
 npm run format              # Prettier
 npm run og:image            # regenera public/og-image.png (1200×630) con sharp
 npm run icons               # regenera favicon PNG, apple-touch-icon, iconos 192/512 y site.webmanifest
+npm run docs:screenshots    # build + capturas del README en docs/ (hero y página completa, desktop y móvil)
 ```
 
 ## 5. Estructura de carpetas
@@ -86,7 +87,7 @@ npm run icons               # regenera favicon PNG, apple-touch-icon, iconos 192
 ├── public/                    # estáticos servidos tal cual (favicon, robots.txt, og-image)
 ├── src/
 │   ├── assets/
-│   │   ├── images/            # JPEG maestros + registro por clave (index.ts) + CREDITS.md
+│   │   ├── images/            # maestros JPEG (y PNG recortado del hero) + registro por clave + CREDITS.md
 │   │   └── fonts/             # woff2 en subconjunto (servidos) + original/ (fuente de fonts:subset)
 │   ├── components/
 │   │   ├── AnimationLoader.astro   # carga diferida de GSAP (tras load + idle + secciones listas)
@@ -101,15 +102,17 @@ npm run icons               # regenera favicon PNG, apple-touch-icon, iconos 192
 │   ├── lib/
 │   │   ├── whatsapp/          # lógica PURA: sanitizar, validar, mensaje, URL (+ open.ts)
 │   │   ├── seo/               # builders puros de metadatos y JSON-LD
-│   │   ├── animations/        # coreografía GSAP inyectable + planificador por tareas
-│   │   └── dom/               # utilidades de DOM sin GSAP (secciones diferidas)
+│   │   ├── animations/        # coreografía GSAP inyectable + planificador + events.ts
+│   │   ├── time/              # reloj de la clínica (formato y zona horaria, puro)
+│   │   └── dom/               # DOM sin GSAP: secciones diferidas, tono del nav, reloj, altura del hero
 │   ├── pages/                 # rutas (hoy solo index.astro)
 │   └── styles/global.css      # @font-face, tokens (@theme), capa base y utilidades
 ├── tests/
 │   ├── unit/                  # Vitest — *.test.ts (happy-dom donde hace falta DOM)
 │   └── e2e/                   # Playwright — *.spec.ts
-├── scripts/                   # check-budget.ts, lighthouse.ts, subset-fonts.ts, generate-og-image.mjs
-├── docs/                      # capturas de la landing para el README
+├── scripts/                   # check-budget.ts, lighthouse.ts, subset-fonts.ts, generate-og-image.mjs,
+│                              #   generate-icons.mjs, take-screenshots.mjs
+├── docs/                      # capturas del README (npm run docs:screenshots)
 └── reports/                   # informes de Lighthouse (ignorado por git)
 ```
 
@@ -418,16 +421,21 @@ la precarga de Fraunces (probado y descartado). Siguientes palancas, si se quier
 del hero más ligera o más pequeña en móvil, o servir con HTTP/2 y Brotli en producción. El preview
 local no refleja el CDN real.
 
+**Última auditoría** (2 de diciembre de 2026, tras el rediseño del hero, la patita y los efectos del
+vídeo): móvil **99 · 100 · 100 · 100** (LCP 2,2 s ⚠️, CLS 0, TBT 0 ms) y desktop **100 en todo**
+(LCP 0,5 s, CLS 0, TBT 0 ms). El LCP móvil simulado sigue oscilando en torno al presupuesto de
+2,0 s (ver la nota de arriba); el E2E de rendimiento (LCP ≤ 2,0 s) pasa.
+
 **Peso del JavaScript (build de producción, gzip -9):**
 
-| Chunk                                                    | Cuándo se descarga                             | gzip       |
-| -------------------------------------------------------- | ---------------------------------------------- | ---------- |
-| Scripts inline (menú, nav, carrusel) + loaders + preload | Carga inicial                                  | ~3,8 KB    |
-| `FormularioWhatsApp.client` (zod/mini)                   | Formulario a menos de 600 px o con foco        | ~6,7 KB    |
-| `boot` (GSAP + ScrollTrigger + todos los efectos)        | Navegador ocioso, solo sin movimiento reducido | ~45,4 KB   |
-| **Total**                                                |                                                | **~54 KB** |
+| Chunk                                                       | Cuándo se descarga                             | gzip         |
+| ----------------------------------------------------------- | ---------------------------------------------- | ------------ |
+| Scripts inline (menú, nav, reloj, hero, carrusel) + loaders | Carga inicial                                  | ~4,4 KB      |
+| `FormularioWhatsApp.client` (zod/mini)                      | Formulario a menos de 600 px o con foco        | ~6,7 KB      |
+| `boot` (GSAP + ScrollTrigger + todos los efectos)           | Navegador ocioso, solo sin movimiento reducido | ~45,3 KB     |
+| **Total**                                                   |                                                | **~56,4 KB** |
 
-| CSS | Carga inicial (render-blocking) | ~7,4 KB |
+| CSS | Carga inicial (render-blocking) | ~10 KB |
 
 ## 11. Flujo de conversión a WhatsApp
 
@@ -551,7 +559,7 @@ falle antes.
       JSON-LD). En Vercel, Netlify o Cloudflare se detecta solo si no hay dominio propio.
 - [ ] Tras publicar, refrescar la vista previa en el depurador de Facebook (WhatsApp usa la misma caché).
 - [ ] `npm run og:image` y `npm run icons` con el nombre real (o una imagen OG con fotografía).
-- [ ] Regenerar las capturas de `docs/` con los datos reales.
+- [ ] Regenerar las capturas de `docs/` con los datos reales (`npm run docs:screenshots`).
 - [ ] Si los nuevos textos usan glifos fuera del subconjunto, el test de fuentes lo indica: añadirlos
       a `SUBSET_CHARS` y ejecutar `npm run fonts:subset`.
 - [ ] `npm run test:all` y `npm run audit` en verde.
