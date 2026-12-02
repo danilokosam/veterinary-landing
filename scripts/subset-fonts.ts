@@ -40,7 +40,7 @@ export function unicodeRangeOf(chars: string): string {
   return ranges.join(', ');
 }
 
-const FONTS = ['fraunces-latin-wght-normal.woff2', 'inter-latin-wght-normal.woff2'];
+const FONTS = ['nunito-latin-wght-normal.woff2'];
 
 async function main(): Promise<void> {
   const { default: subsetFont } = await import('subset-font');

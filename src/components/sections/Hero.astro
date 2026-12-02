@@ -35,7 +35,11 @@ const shapes: Shape[] = [
 ];
 ---
 
-<section id="inicio" class="relative isolate overflow-hidden bg-pine-950 text-cream-50">
+<section
+  id="inicio"
+  data-nav-theme="dark"
+  class="relative isolate overflow-hidden bg-pine-950 text-cream-50"
+>
   <div
     aria-hidden="true"
     class="absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_78%_30%,var(--color-pine-800),transparent_70%)]"
@@ -48,7 +52,7 @@ const shapes: Shape[] = [
         {hero.eyebrow}
       </p>
 
-      <h1 class="mt-6 font-display text-display font-semibold tracking-tight text-balance">
+      <h1 class="mt-6 font-display text-display font-black tracking-tight text-balance">
         {hero.title} <span class="text-coral-400 italic">{hero.titleAccent}</span>
       </h1>
 
@@ -69,7 +73,7 @@ const shapes: Shape[] = [
         {hero.trust.map((item) => (
           <div>
             <dt class="sr-only">{item.label}</dt>
-            <dd class="font-display text-2xl font-semibold text-cream-50">{item.value}</dd>
+            <dd class="font-display text-2xl font-extrabold text-cream-50">{item.value}</dd>
             <dd class="mt-1 text-sm text-pine-200">{item.label}</dd>
           </div>
         ))}

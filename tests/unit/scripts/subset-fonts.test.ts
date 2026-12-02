@@ -50,11 +50,9 @@ describe('subconjunto de fuentes', () => {
   it('el unicode-range de los @font-face coincide con el subconjunto (npm run fonts:subset)', () => {
     const css = readFileSync('src/styles/global.css', 'utf8');
     const faces = [
-      ...css.matchAll(
-        /font-family: '(Fraunces|Inter) Variable';[\s\S]*?unicode-range:\s*([^;]+);/g,
-      ),
+      ...css.matchAll(/font-family: '(Nunito) Variable';[\s\S]*?unicode-range:\s*([^;]+);/g),
     ];
-    expect(faces).toHaveLength(2);
+    expect(faces).toHaveLength(1);
     for (const [, , range] of faces) {
       expect(range?.replace(/\s+/g, ' ').trim()).toBe(unicodeRangeOf(SUBSET_CHARS));
     }

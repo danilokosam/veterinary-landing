@@ -15,7 +15,7 @@ const label = 'mb-2 block text-sm font-semibold text-ink';
 const error = 'mt-1.5 text-sm font-medium text-coral-700 empty:hidden motion-safe:animate-rise-in';
 ---
 
-<section id="cita" class="section-deferred bg-cream-50 py-20 sm:py-24">
+<section id="cita" data-nav-theme="light" class="section-deferred bg-cream-50 py-20 sm:py-24">
   <div class="container-page grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
     <div>
       <SectionHeading
@@ -195,7 +195,7 @@ const error = 'mt-1.5 text-sm font-medium text-coral-700 empty:hidden motion-saf
             data-form-success
             class="rounded-xl bg-pine-100 p-5 text-pine-900 motion-safe:animate-fade-up"
           >
-            <p class="flex items-center gap-2 font-display text-lg font-semibold">
+            <p class="flex items-center gap-2 font-display text-lg font-extrabold">
               <Icon name="check" size={22} class="text-pine-700" />
               {form.successTitle}
             </p>

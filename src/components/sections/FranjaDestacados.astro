@@ -5,7 +5,11 @@ import { pageContent } from '@/data/content';
 import { highlights } from '@/data/highlights';
 ---
 
-<section id="servicios" class="section-deferred bg-coral-500 py-14 sm:py-16">
+<section
+  id="servicios"
+  data-nav-theme="coral"
+  class="section-deferred scroll-mt-6 bg-coral-500 py-14 sm:py-16"
+>
   <div class="container-page">
     <SectionHeading
       eyebrow={pageContent.highlights.eyebrow}
@@ -35,7 +39,7 @@ import { highlights } from '@/data/highlights';
             </div>
             <div class="absolute inset-0 bg-gradient-to-t from-pine-950/95 via-pine-950/30 to-transparent" />
             <div class="absolute inset-x-0 bottom-0 p-5 transition-transform duration-[400ms] ease-power2-out motion-safe:group-hover:-translate-y-1">
-              <h3 class="font-display text-xl font-semibold text-cream-50">{item.title}</h3>
+              <h3 class="font-display text-xl font-extrabold text-cream-50">{item.title}</h3>
               <p class="mt-1.5 text-sm text-pine-100">{item.description}</p>
             </div>
           </article>

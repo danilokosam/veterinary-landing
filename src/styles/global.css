@@ -1,16 +1,16 @@
 @import 'tailwindcss';
 
 /*
- * Fuentes self-hosted (subset latin, eje wght). Fraunces se precarga en BaseLayout (titular del hero).
- * Los fallbacks "* Fallback" usan size-adjust/ascent/descent calculados con fontkit frente a
- * Georgia/Arial para que el cambio de fuente (font-display: swap) no provoque CLS.
+ * Fuente self-hosted (subset latin, eje wght): Nunito, sans redondeada para titulares (900) y
+ * texto. Se precarga en BaseLayout (titular del hero). "Nunito Fallback" usa size-adjust y
+ * ascent/descent calculados con fontkit frente a Arial para que el swap no provoque CLS.
  */
 @font-face {
-  font-family: 'Fraunces Variable';
+  font-family: 'Nunito Variable';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('../assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 1000;
+  src: url('../assets/fonts/nunito-latin-wght-normal.woff2') format('woff2-variations');
   unicode-range:
     U+20-7E, U+A0-A1, U+A9-AB, U+AE, U+B0, U+B7, U+BA-BB, U+BF, U+C1, U+C9, U+CD, U+D1, U+D3, U+D7,
     U+DA, U+DC, U+E1, U+E9, U+ED, U+F1, U+F3, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D,
@@ -18,32 +18,11 @@
 }
 
 @font-face {
-  font-family: 'Inter Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
-  unicode-range:
-    U+20-7E, U+A0-A1, U+A9-AB, U+AE, U+B0, U+B7, U+BA-BB, U+BF, U+C1, U+C9, U+CD, U+D1, U+D3, U+D7,
-    U+DA, U+DC, U+E1, U+E9, U+ED, U+F1, U+F3, U+FA, U+FC, U+2013-2014, U+2018-2019, U+201C-201D,
-    U+2022, U+2026, U+20AC, U+2122, U+2190-2193, U+2605;
-}
-
-@font-face {
-  font-family: 'Fraunces Fallback';
-  src: local('Georgia');
-  size-adjust: 115.07%;
-  ascent-override: 84.99%;
-  descent-override: 22.16%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: 'Inter Fallback';
+  font-family: 'Nunito Fallback';
   src: local('Arial');
-  size-adjust: 106.09%;
-  ascent-override: 91.32%;
-  descent-override: 22.74%;
+  size-adjust: 97.8%;
+  ascent-override: 103.37%;
+  descent-override: 36.09%;
   line-gap-override: 0%;
 }
 
@@ -82,9 +61,9 @@
   --color-whatsapp: #25d366;
 
   /* Tipografía (fuentes self-hosted, ver @font-face arriba) */
-  --font-display: 'Fraunces Variable', 'Fraunces Fallback', Georgia, serif;
+  --font-display: 'Nunito Variable', 'Nunito Fallback', ui-rounded, system-ui, sans-serif;
   --font-sans:
-    'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    'Nunito Variable', 'Nunito Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
     sans-serif;
 
   /* Escala fluida para titulares (mobile-first) */

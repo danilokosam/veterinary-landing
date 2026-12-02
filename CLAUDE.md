@@ -180,15 +180,17 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
 
 ### Tipografía
 
-- `font-display` → **Fraunces Variable** (serif, titulares, eco del estilo de la referencia).
-- `font-sans` → **Inter Variable** (texto y UI).
-- Fuentes **self-hosted** en `src/assets/fonts/` (woff2, eje `wght`, OFL), con `font-display: swap`.
-  Solo se **precarga** Fraunces (titular del hero), en `BaseLayout` con `?url`.
+- `font-display` y `font-sans` → **Nunito Variable** (sans redondeada, petición del cliente a partir
+  de un vídeo de referencia). Titulares grandes en `font-black` (900), titulares de tarjeta en
+  `font-extrabold`, texto en 400 y UI en 600. Un solo archivo para toda la página.
+- Fuente **self-hosted** en `src/assets/fonts/` (woff2, eje `wght` 200–1000, OFL), con
+  `font-display: swap`, **precargada** en `BaseLayout` con `?url`.
+- Nunito no incluye `★` ni las flechas `← ↑ → ↓`: esos glifos se pintan con la fuente del sistema.
 - **Subconjunto** (`npm run fonts:subset`, a partir de `fonts/original/`): ASCII + español +
   tipografía habitual (`SUBSET_CHARS` en `scripts/subset-fonts.ts`). El script sincroniza el
   `unicode-range`, y un test falla si algún texto de `src/data/` usa un glifo no incluido.
-- Fallbacks métricos `Fraunces Fallback` (Georgia) e `Inter Fallback` (Arial), con `size-adjust` y
-  `*-override` calculados con fontkit, para que el swap no mueva el layout. Si se cambia de fuente,
+- Fallback métrico `Nunito Fallback` (Arial), con `size-adjust` y `*-override` calculados con
+  `@capsizecss/unpack` (fontkit), para que el swap no mueva el layout. Si se cambia de fuente,
   hay que recalcularlos. Nada de Google Fonts por CDN.
 
 ### Imágenes
@@ -214,13 +216,22 @@ de 3 columnas (sobre nosotros, contacto, enlaces).
   `light`/`dark`/`accent`), `ResponsiveImage`, `FloatingShapes` (decoración `aria-hidden` con
   `data-decor` y `data-parallax-speed` para el Milestone 4; la rotación usa la propiedad CSS `rotate`
   para no chocar con el `transform` de GSAP).
-- `sections/`: `Navbar` (menú móvil con **Popover API** nativa), `Hero`, `FranjaDestacados`
+- `sections/`: `Navbar` (**fijo**; toma el tono de la sección que tiene debajo, ver abajo; menú móvil
+  con **Popover API** nativa), `Hero`, `FranjaDestacados`
   (scroll-snap en móvil, 4 columnas en desktop), `PasosAtencion`, `EquipoVeterinario`,
   `Testimonios` (carrusel con scroll-snap y puntos), `FormularioWhatsApp` (+ `.client.ts`), `Footer`
   `WhatsAppFlotante` y `VolverArriba` (botón flotante centrado encima del de WhatsApp; visible
   cuando el hero sale de pantalla, con `IntersectionObserver`; transición de 0,3 s solo con
   opacity/transform).
-- Hooks de test y animación estables: `data-hero-image`, `data-highlight`, `data-step`,
+- **Nav por secciones:** cada sección declara `data-nav-theme` (`dark` | `coral` | `light`) y
+  `lib/dom/nav-theme.ts` copia en el `<header data-nav>` el tono de la sección que cruza una línea
+  de 1 px a media altura del nav (un IntersectionObserver, sin escuchar `scroll`). Los colores
+  cambian por CSS (`group-data-[nav-theme=…]/nav:`, 0,3 s): fondo translúcido con `backdrop-blur`,
+  texto y logo, y la píldora del CTA se invierte (clara sobre oscuro, oscura sobre coral/crema).
+  En coral el texto es `pine-950` (nunca blanco). Una sección nueva **debe** llevar `data-nav-theme`.
+  Si una sección tiene menos de 80 px de relleno superior, lleva `scroll-mt-*` para que un salto
+  por ancla no tape su titular (`#servicios`, `#contacto`).
+- Hooks de test y animación estables: `data-nav`, `data-nav-theme`, `data-hero-image`, `data-highlight`, `data-step`,
   `data-step-number`, `data-step-icon`, `data-decor`, `data-slide`, `data-dot`, `data-field-error`.
 
 ### Reglas de Tailwind
@@ -301,19 +312,19 @@ animaciones infinitas en la página.
    `[data-steps-progress]`, `[data-marquee]` / `[data-marquee-track]` y `[data-scroll-progress]`.
 7. **Coreografía** (`config.ts` + `sections.ts`; scroll con GSAP, hovers en CSS):
 
-   | Sección     | Micro-interacciones                                                                                                                                                                                                                                |
-   | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | Global      | Barra de progreso de lectura (`scaleX`, scrub).                                                                                                                                                                                                    |
-   | Navbar      | Subrayado de los enlaces desde la izquierda (`scaleX`, 0,3 s, CSS). Menú móvil: enlaces escalonados (y 12→0, 0,35 s, stagger 40 ms, WAAPI). Botones: elevación de 2 px y empujón del icono.                                                        |
-   | Hero        | Nada en la carga. Un pulso único del punto de guardia (CSS, 0,6 s, una vez). Capa decorativa que sigue al cursor ±6 px (`quickTo`, 0,6 s, solo puntero fino). Salida sutil con scrub tras el primer scroll (foto 1,06, texto y −40, opacidad 0,6). |
-   | Servicios   | Tarjetas: y 24→0 (0,6 s, stagger 0,08, `power3.out`). Foto: zoom-out 1,08→1 (0,7 s). Hover: foto 1,04 y texto −4 px (0,4 s, CSS).                                                                                                                  |
-   | Pasos       | Iconos y números: escala 0,94→1 (0,5 s, `power3.out`, sin rebote). Línea: `scaleX` (0,6 s). Texto: y 12 (0,45 s). Desktop: línea de progreso con scrub.                                                                                            |
-   | Marquee     | **Opción A:** se desplaza **solo mientras hay scroll** (`xPercent` 0→−25 con scrub 0,5) y se para cuando el usuario para. Sin bucle autónomo.                                                                                                      |
-   | Equipo      | Marco de la foto: y 32→0 (0,7 s) y foto de 1,06→1. Bio, credenciales y CTAs escalonados (y 12, 0,45 s); checks con escala 0,9→1. Parallax de la decoración (amplitud 80).                                                                          |
-   | Titulares   | Palabra a palabra desde la máscara (`yPercent` 110→0, 0,6 s, stagger 0,04).                                                                                                                                                                        |
-   | Testimonios | Bloque con y 24 (0,6 s). Estrellas: escala 0,8→1 (0,3 s, stagger 0,04). Al cambiar de opinión, la cita entra con opacidad e y 8 (0,4 s, WAAPI). Punto activo con escala 1,25.                                                                      |
-   | Formulario  | Tarjeta con y 24 (0,6 s). Beneficios: x −8→0 (0,45 s). Errores: `rise-in` (0,2 s, CSS). Éxito: `fade-up` (0,35 s, CSS). Sin "shake". Nunca `pointer-events: none`.                                                                                 |
-   | Footer      | Columnas escalonadas (y 24, 0,5 s). Hover de 2 px en redes y "Volver arriba".                                                                                                                                                                      |
+   | Sección     | Micro-interacciones                                                                                                                                                                                                                                                                 |
+   | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Global      | Barra de progreso de lectura (`scaleX`, scrub).                                                                                                                                                                                                                                     |
+   | Navbar      | Fijo; fondo, texto y CTA cambian de tono al pasar por cada sección (color, 0,3 s, CSS). Subrayado de los enlaces desde la izquierda (`scaleX`, 0,3 s, CSS). Menú móvil: enlaces escalonados (y 12→0, 0,35 s, stagger 40 ms, WAAPI). Botones: elevación de 2 px y empujón del icono. |
+   | Hero        | Nada en la carga. Un pulso único del punto de guardia (CSS, 0,6 s, una vez). Capa decorativa que sigue al cursor ±6 px (`quickTo`, 0,6 s, solo puntero fino). Salida sutil con scrub tras el primer scroll (foto 1,06, texto y −40, opacidad 0,6).                                  |
+   | Servicios   | Tarjetas: y 24→0 (0,6 s, stagger 0,08, `power3.out`). Foto: zoom-out 1,08→1 (0,7 s). Hover: foto 1,04 y texto −4 px (0,4 s, CSS).                                                                                                                                                   |
+   | Pasos       | Iconos y números: escala 0,94→1 (0,5 s, `power3.out`, sin rebote). Línea: `scaleX` (0,6 s). Texto: y 12 (0,45 s). Desktop: línea de progreso con scrub.                                                                                                                             |
+   | Marquee     | **Opción A:** se desplaza **solo mientras hay scroll** (`xPercent` 0→−25 con scrub 0,5) y se para cuando el usuario para. Sin bucle autónomo.                                                                                                                                       |
+   | Equipo      | Marco de la foto: y 32→0 (0,7 s) y foto de 1,06→1. Bio, credenciales y CTAs escalonados (y 12, 0,45 s); checks con escala 0,9→1. Parallax de la decoración (amplitud 80).                                                                                                           |
+   | Titulares   | Palabra a palabra desde la máscara (`yPercent` 110→0, 0,6 s, stagger 0,04).                                                                                                                                                                                                         |
+   | Testimonios | Bloque con y 24 (0,6 s). Estrellas: escala 0,8→1 (0,3 s, stagger 0,04). Al cambiar de opinión, la cita entra con opacidad e y 8 (0,4 s, WAAPI). Punto activo con escala 1,25.                                                                                                       |
+   | Formulario  | Tarjeta con y 24 (0,6 s). Beneficios: x −8→0 (0,45 s). Errores: `rise-in` (0,2 s, CSS). Éxito: `fade-up` (0,35 s, CSS). Sin "shake". Nunca `pointer-events: none`.                                                                                                                  |
+   | Footer      | Columnas escalonadas (y 24, 0,5 s). Hover de 2 px en redes y "Volver arriba".                                                                                                                                                                                                       |
 
    Las micro-animaciones que no dependen de GSAP (menú móvil y cambio de cita) usan **WAAPI** y
    comprueban `prefers-reduced-motion`; las de CSS usan `motion-safe:`.
@@ -362,7 +373,8 @@ animaciones infinitas en la página.
   dan falsos fallos de contraste, y el ahorro sería mínimo.
 - **Arranque de GSAP troceado** (`lib/animations/scheduler.ts`, `runInChunks`): una sección por
   tarea, sin tareas largas (bueno para TBT e INP).
-- **Fuentes en subconjunto** (ASCII + español): Fraunces de 36,6 a 27,7 KB e Inter de 48,3 a 32,4 KB.
+- **Fuente en subconjunto** (ASCII + español): Nunito de 39,1 a 27,8 KB (antes Fraunces + Inter
+  sumaban 60 KB).
 
 **Resultados del Milestone 5** (build de producción, máquina de desarrollo):
 
@@ -383,12 +395,12 @@ local no refleja el CDN real.
 
 **Peso del JavaScript (build de producción, gzip -9):**
 
-| Chunk                                                      | Cuándo se descarga                             | gzip       |
-| ---------------------------------------------------------- | ---------------------------------------------- | ---------- |
-| Scripts inline (menú, carrusel) + loaders + preload-helper | Carga inicial                                  | ~3,0 KB    |
-| `FormularioWhatsApp.client` (zod/mini)                     | Formulario a menos de 600 px o con foco        | ~6,7 KB    |
-| `boot` (GSAP + ScrollTrigger + todos los efectos)          | Navegador ocioso, solo sin movimiento reducido | ~45,4 KB   |
-| **Total**                                                  |                                                | **~54 KB** |
+| Chunk                                                    | Cuándo se descarga                             | gzip       |
+| -------------------------------------------------------- | ---------------------------------------------- | ---------- |
+| Scripts inline (menú, nav, carrusel) + loaders + preload | Carga inicial                                  | ~3,8 KB    |
+| `FormularioWhatsApp.client` (zod/mini)                   | Formulario a menos de 600 px o con foco        | ~6,7 KB    |
+| `boot` (GSAP + ScrollTrigger + todos los efectos)        | Navegador ocioso, solo sin movimiento reducido | ~45,4 KB   |
+| **Total**                                                |                                                | **~54 KB** |
 
 | CSS | Carga inicial (render-blocking) | ~7,4 KB |
 
@@ -441,7 +453,7 @@ falle antes.
   | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
   | `smoke.spec.ts`       | 200, idioma, metadatos base, sin errores de consola, sin scroll horizontal                                                                                                                             |
   | `seo.spec.ts`         | JSON-LD `VeterinaryCare`, canonical, Open Graph, Twitter, imagen OG servida                                                                                                                            |
-  | `landing.spec.ts`     | Orden de secciones, imágenes (lazy, AVIF/WebP), navegación, enlaces profundos, formulario → WhatsApp (pestaña nueva y fallback), carrusel                                                              |
+  | `landing.spec.ts`     | Orden de secciones, imágenes (lazy, AVIF/WebP), navegación, tono del nav por sección, enlaces profundos, formulario → WhatsApp (pestaña nueva y fallback), carrusel                                    |
   | `animations.spec.ts`  | Movimiento reducido (sin GSAP), hero intacto, entradas, parallax, marquee, progreso, CLS                                                                                                               |
   | `a11y.spec.ts`        | axe-core **WCAG 2.2 AA sin violaciones de ningún nivel** (página, formulario con errores, menú móvil), landmarks, encabezados, teclado (skip link, foco visible, formulario completo solo con teclado) |
   | `responsive.spec.ts`  | 320 a 1920 px: sin scroll horizontal, navegación correcta por breakpoint, CTA visible                                                                                                                  |
@@ -484,6 +496,8 @@ falle antes.
 | 2026-12-01 | URL del sitio desde el entorno del hosting     | Con el dominio de ejemplo fijo, og:image no existía y WhatsApp o Facebook no mostraban la imagen.                     |
 | 2026-12-01 | Volver arriba flotante sobre WhatsApp          | Petición del cliente: patrón clásico, siempre a mano, oculto mientras se ve el hero.                                  |
 | 2026-12-01 | Carruseles con `tabindex="0"` y nombre         | WCAG 2.1.1: las regiones con scroll deben ser alcanzables y desplazables con teclado (axe).                           |
+| 2026-12-02 | Nav fijo que cambia de tono por sección        | Petición del cliente (vídeo de referencia). IntersectionObserver con una línea de 1 px: sin escuchar `scroll`.        |
+| 2026-12-02 | Nunito en lugar de Fraunces + Inter            | Petición del cliente (misma fuente que el vídeo). Una sola fuente: −32 KB de fuentes y una petición menos.            |
 
 ## 14. Git
 

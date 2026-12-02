@@ -1,8 +1,9 @@
-# Fuentes self-hosted
+# Fuente self-hosted
 
-- `fraunces-latin-wght-normal.woff2`: Fraunces Variable (eje `wght`), subset latin. © The Fraunces Project Authors.
-- `inter-latin-wght-normal.woff2`: Inter Variable (eje `wght`), subset latin. © The Inter Project Authors.
+- `nunito-latin-wght-normal.woff2`: Nunito Variable (eje `wght` 200–1000), subset latin.
+  © The Nunito Project Authors.
 
-Ambas con licencia **SIL Open Font License 1.1**, obtenidas de Fontsource (`@fontsource-variable/*`).
-Las `@font-face`, con sus fallbacks métricos (`size-adjust` / `*-override`, calculados con fontkit
-frente a Georgia y Arial), están en `src/styles/global.css`.
+Licencia **SIL Open Font License 1.1**, obtenida de Fontsource (`@fontsource-variable/nunito` 5.3.0).
+El original completo está en `original/`; `npm run fonts:subset` regenera el subconjunto.
+La `@font-face`, con su fallback métrico (`size-adjust` / `*-override`, calculados frente a Arial),
+está en `src/styles/global.css`.

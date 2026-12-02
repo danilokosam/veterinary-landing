@@ -129,14 +129,14 @@ test('la imagen del hero llega en AVIF y dentro del presupuesto (≤ 120 KB)', a
   expect((await response.body()).byteLength).toBeLessThanOrEqual(120 * 1024);
 });
 
-test('solo se descargan las 2 fuentes y la del titular está precargada', async ({ page }) => {
+test('solo se descarga 1 fuente (Nunito) y está precargada', async ({ page }) => {
   const fonts: string[] = [];
   page.on('request', (r) => {
     if (r.resourceType() === 'font') fonts.push(new URL(r.url()).pathname);
   });
   await page.goto('/', { waitUntil: 'load' });
   await page.waitForTimeout(500);
-  expect(new Set(fonts).size).toBeLessThanOrEqual(2);
-  await expect(page.locator('link[rel="preload"][as="font"]')).toHaveAttribute('href', /fraunces/);
-  expect(await page.evaluate(() => document.fonts.check('1em "Fraunces Variable"'))).toBe(true);
+  expect(new Set(fonts).size).toBeLessThanOrEqual(1);
+  await expect(page.locator('link[rel="preload"][as="font"]')).toHaveAttribute('href', /nunito/);
+  expect(await page.evaluate(() => document.fonts.check('1em "Nunito Variable"'))).toBe(true);
 });

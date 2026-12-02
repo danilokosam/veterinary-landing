@@ -47,13 +47,17 @@ const shapes: Shape[] = [
 ];
 ---
 
-<section id="equipo" class="section-deferred relative overflow-hidden bg-cream-100 py-20 sm:py-24">
+<section
+  id="equipo"
+  data-nav-theme="light"
+  class="section-deferred relative overflow-hidden bg-cream-100 py-20 sm:py-24"
+>
   <div class="container-page grid items-center gap-14 lg:grid-cols-2">
     <div>
       <SectionHeading eyebrow={pageContent.team.eyebrow} title={pageContent.team.title} />
 
       <div class="mt-8">
-        <h3 class="font-display text-2xl font-semibold text-pine-800">{featured.name}</h3>
+        <h3 class="font-display text-2xl font-extrabold text-pine-800">{featured.name}</h3>
         <p class="mt-1 font-medium text-coral-700">{featured.role}</p>
         <p class="mt-5 max-w-xl text-lg text-pretty text-muted" data-team-item>
           {featured.bio}

@@ -3,7 +3,7 @@ import '@/styles/global.css';
 import AnimationLoader from '@/components/AnimationLoader.astro';
 import DeferredSections from '@/components/DeferredSections.astro';
 import ScrollProgress from '@/components/ui/ScrollProgress.astro';
-import frauncesWoff2 from '@/assets/fonts/fraunces-latin-wght-normal.woff2?url';
+import nunitoWoff2 from '@/assets/fonts/nunito-latin-wght-normal.woff2?url';
 import { clinic } from '@/data/clinic';
 import { siteSeo } from '@/data/site';
 import { buildPageMeta, buildVeterinaryCareJsonLd, serializeJsonLd } from '@/lib/seo';
@@ -49,7 +49,7 @@ const structuredData = [
     <meta name="theme-color" content="#10302b" />
     <meta name="format-detection" content="telephone=no" />
     <!-- Fuente del titular del hero (candidato a LCP): se precarga para evitar el swap visible. -->
-    <link rel="preload" href={frauncesWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={nunitoWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png" />

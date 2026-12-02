@@ -123,6 +123,43 @@ test.describe('navegación', () => {
     });
   }
 
+  test('el nav queda fijo y toma el tono de la sección que tiene debajo', async ({ page }) => {
+    await page.goto('/');
+    const header = page.getByRole('banner');
+    await expect(header).toHaveAttribute('data-nav-theme', 'dark');
+
+    const expected = {
+      servicios: 'coral',
+      'como-funciona': 'light',
+      opiniones: 'dark',
+      cita: 'light',
+    } as const;
+    for (const [id, theme] of Object.entries(expected)) {
+      // El borde superior de la sección justo bajo la línea central del nav (40 px).
+      await page.evaluate((sectionId) => {
+        const section = document.getElementById(sectionId);
+        if (!section) throw new Error(`falta #${sectionId}`);
+        window.scrollTo({
+          top: section.getBoundingClientRect().top + window.scrollY - 10,
+          behavior: 'instant',
+        });
+      }, id);
+      await expect(header).toHaveAttribute('data-nav-theme', theme);
+      expect((await header.boundingBox())?.y).toBe(0);
+    }
+
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(header).toHaveAttribute('data-nav-theme', 'dark');
+  });
+
+  test('tras saltar a #servicios, el nav es coral y no tapa el titular', async ({ page }) => {
+    await page.goto('/#servicios');
+    await expect(page.getByRole('banner')).toHaveAttribute('data-nav-theme', 'coral');
+    const nav = await page.getByRole('banner').boundingBox();
+    const heading = await page.locator('#servicios h2').boundingBox();
+    expect(heading?.y ?? 0).toBeGreaterThanOrEqual(nav?.height ?? 80);
+  });
+
   test('desktop: los enlaces llevan a su sección', async ({ page }, testInfo) => {
     test.skip(isMobile(testInfo.project.name), 'solo desktop');
     await page.goto('/');
